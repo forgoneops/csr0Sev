@@ -1,0 +1,249 @@
+[
+  {
+    "id": "sample-agenda",
+    "kind": "widget",
+    "title": {
+      "en": "Day plan",
+      "pl": "Plan dnia"
+    },
+    "aliases": [
+      "agenda",
+      "schedule"
+    ],
+    "description": {
+      "en": "A calm outline for the next few hours.",
+      "pl": "Spokojny plan na najbliższe godziny."
+    },
+    "group": "Planning",
+    "base": true,
+    "preset": "m"
+  },
+  {
+    "id": "sample-notes",
+    "kind": "widget",
+    "title": {
+      "en": "Quick notes",
+      "pl": "Szybkie notatki"
+    },
+    "aliases": [
+      "memo",
+      "writing"
+    ],
+    "description": {
+      "en": "Keep a few thoughts close at hand.",
+      "pl": "Miej ważne myśli zawsze pod ręką."
+    },
+    "group": "Personal",
+    "base": true,
+    "preset": "m"
+  },
+  {
+    "id": "sample-focus",
+    "kind": "widget",
+    "title": {
+      "en": "Focus timer",
+      "pl": "Minutnik skupienia"
+    },
+    "aliases": [
+      "timer",
+      "pomodoro"
+    ],
+    "description": {
+      "en": "A simple space for one focused session.",
+      "pl": "Proste miejsce na jedną skupioną sesję."
+    },
+    "group": "Planning",
+    "base": false,
+    "preset": "s"
+  },
+  {
+    "id": "sample-reading",
+    "kind": "widget",
+    "title": {
+      "en": "Reading list",
+      "pl": "Lista lektur"
+    },
+    "aliases": [
+      "books",
+      "articles"
+    ],
+    "description": {
+      "en": "A small queue of things to read later.",
+      "pl": "Krótka kolejka rzeczy do przeczytania."
+    },
+    "group": "Personal",
+    "base": false,
+    "preset": "s"
+  },
+  {
+    "id": "sample-reference",
+    "kind": "app",
+    "title": {
+      "en": "Reference shelf",
+      "pl": "Półka materiałów"
+    },
+    "aliases": [
+      "library",
+      "links"
+    ],
+    "description": {
+      "en": "Invented sample app tile; moving it never deletes its data.",
+      "pl": "Przykładowy kafelek aplikacji; przeniesienie nie usuwa jej danych."
+    },
+    "group": "Tools",
+    "base": false,
+    "preset": "m"
+  },
+  {
+    "id": "sample-extra-1",
+    "kind": "widget",
+    "title": {
+      "en": "Sample widget 1",
+      "pl": "Przykładowy widżet 1"
+    },
+    "aliases": [
+      "extra 1",
+      "widget 1"
+    ],
+    "description": {
+      "en": "A sample widget for the workspace catalogue.",
+      "pl": "Przykładowy widżet w katalogu obszaru."
+    },
+    "group": "Samples",
+    "base": false,
+    "preset": "s"
+  },
+  {
+    "id": "sample-extra-2",
+    "kind": "widget",
+    "title": {
+      "en": "Sample widget 2",
+      "pl": "Przykładowy widżet 2"
+    },
+    "aliases": [
+      "extra 2",
+      "widget 2"
+    ],
+    "description": {
+      "en": "A sample widget for the workspace catalogue.",
+      "pl": "Przykładowy widżet w katalogu obszaru."
+    },
+    "group": "Samples",
+    "base": false,
+    "preset": "s"
+  },
+  {
+    "id": "sample-extra-3",
+    "kind": "widget",
+    "title": {
+      "en": "Sample widget 3",
+      "pl": "Przykładowy widżet 3"
+    },
+    "aliases": [
+      "extra 3",
+      "widget 3"
+    ],
+    "description": {
+      "en": "A sample widget for the workspace catalogue.",
+      "pl": "Przykładowy widżet w katalogu obszaru."
+    },
+    "group": "Samples",
+    "base": false,
+    "preset": "s"
+  },
+  {
+    "id": "sample-extra-4",
+    "kind": "widget",
+    "title": {
+      "en": "Sample widget 4",
+      "pl": "Przykładowy widżet 4"
+    },
+    "aliases": [
+      "extra 4",
+      "widget 4"
+    ],
+    "description": {
+      "en": "A sample widget for the workspace catalogue.",
+      "pl": "Przykładowy widżet w katalogu obszaru."
+    },
+    "group": "Samples",
+    "base": false,
+    "preset": "s"
+  },
+  {
+    "id": "sample-extra-5",
+    "kind": "widget",
+    "title": {
+      "en": "Sample widget 5",
+      "pl": "Przykładowy widżet 5"
+    },
+    "aliases": [
+      "extra 5",
+      "widget 5"
+    ],
+    "description": {
+      "en": "A sample widget for the workspace catalogue.",
+      "pl": "Przykładowy widżet w katalogu obszaru."
+    },
+    "group": "Samples",
+    "base": false,
+    "preset": "s"
+  },
+  {
+    "id": "sample-extra-6",
+    "kind": "widget",
+    "title": {
+      "en": "Sample widget 6",
+      "pl": "Przykładowy widżet 6"
+    },
+    "aliases": [
+      "extra 6",
+      "widget 6"
+    ],
+    "description": {
+      "en": "A sample widget for the workspace catalogue.",
+      "pl": "Przykładowy widżet w katalogu obszaru."
+    },
+    "group": "Samples",
+    "base": false,
+    "preset": "s"
+  },
+  {
+    "id": "sample-extra-7",
+    "kind": "widget",
+    "title": {
+      "en": "Sample widget 7",
+      "pl": "Przykładowy widżet 7"
+    },
+    "aliases": [
+      "extra 7",
+      "widget 7"
+    ],
+    "description": {
+      "en": "A sample widget for the workspace catalogue.",
+      "pl": "Przykładowy widżet w katalogu obszaru."
+    },
+    "group": "Samples",
+    "base": false,
+    "preset": "s"
+  },
+  {
+    "id": "sample-extra-8",
+    "kind": "widget",
+    "title": {
+      "en": "Sample widget 8",
+      "pl": "Przykładowy widżet 8"
+    },
+    "aliases": [
+      "extra 8",
+      "widget 8"
+    ],
+    "description": {
+      "en": "A sample widget for the workspace catalogue.",
+      "pl": "Przykładowy widżet w katalogu obszaru."
+    },
+    "group": "Samples",
+    "base": false,
+    "preset": "s"
+  }
+]

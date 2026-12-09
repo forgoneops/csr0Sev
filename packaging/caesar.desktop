@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=CAESAR
+GenericName=Local AI Workspace
+Comment=Local-first AI workspace, agent crew, and personal brain
+Exec=/usr/bin/caesar-native
+Icon=caesar
+Terminal=false
+Categories=Development;Utility;
+StartupNotify=true
+StartupWMClass=caesar-native

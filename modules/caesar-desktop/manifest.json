@@ -1,0 +1,13 @@
+{
+  "id": "caesar-desktop",
+  "name": "CAESAR Desktop",
+  "version": "0.1.0",
+  "required": false,
+  "entry": "src/index.ts",
+  "grants": ["ui:panel", "storage:scoped"],
+  "sha256": "93bddbeba57b863fe7412ee23d508e2eaf06c7c5c49fe6175dd50c28e6831467",
+  "description": {
+    "en": "Opt-in activity memory with reversible entity merges, offline Scribe, secret-filtered clipboard history, and universal search.",
+    "pl": "Opcjonalna pamięć aktywności z odwracalnym łączeniem encji, Scribe offline, schowek z filtrem sekretów i wyszukiwanie uniwersalne."
+  }
+}

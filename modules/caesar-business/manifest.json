@@ -1,0 +1,13 @@
+{
+  "id": "caesar-business",
+  "name": "Caesar Business",
+  "version": "0.1.0",
+  "required": false,
+  "entry": "src/index.ts",
+  "grants": ["ui:panel", "storage:scoped"],
+  "sha256": "9a67ec552a49b825aa57bc9e194ca06ef0474aa8a22f1a8f551d4e0a8ff37f6d",
+  "description": {
+    "en": "Business overview, business card, goals, audience, setup readiness, sourced finances/CSV import, skills manager, and Omarchy desktop bridge.",
+    "pl": "Przegląd biznesu, wizytówka firmy, cele, odbiorcy, gotowość konfiguracji, finanse ze źródłami i importem CSV, menedżer umiejętności oraz most Omarchy."
+  }
+}

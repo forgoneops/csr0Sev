@@ -1,0 +1,9 @@
+{
+  "id": "caesar-widgets",
+  "name": "Caesar Widgets",
+  "version": "0.1.0",
+  "entry": "src/index.ts",
+  "grants": ["ui:panel"],
+  "sha256": "f742a68f4e7388f71087739245f97e3fef08f607a1eda969d1cf8f0f42ed4cf8",
+  "description": { "en": "Live widgets with a focus view and per-widget settings.", "pl": "Widżety na żywo z widokiem szczegółowym i ustawieniami dla każdego widżetu." }
+}

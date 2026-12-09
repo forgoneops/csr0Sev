@@ -1,0 +1,13 @@
+{
+  "id": "caesar.devices",
+  "name": "Connected Devices",
+  "version": "0.1.0",
+  "required": false,
+  "entry": "src/index.ts",
+  "grants": ["ui:panel"],
+  "sha256": "8c0edc937d5c086e667e6b189c48d1a366fe167d4561f405462d7781d48295bb",
+  "description": {
+    "en": "Pair and manage connected CAESAR devices.",
+    "pl": "Parowanie i zarządzanie połączonymi urządzeniami CAESAR."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "caesar-media",
+  "name": "Video stories",
+  "version": "0.1.0",
+  "required": false,
+  "entry": "src/index.ts",
+  "grants": ["ui:panel"],
+  "sha256": "b7108e61944ec26b2146d417d945a68d8f6060ea369022850aca168e45e85a0f",
+  "description": {
+    "en": "Video stories from a script: shots with one character, narration, captions, a preview, a render queue and a credential record. Off until you turn it on.",
+    "pl": "Filmowe historie ze scenariusza: ujęcia z jedną postacią, narracja, napisy, podgląd, kolejka renderowania i zapis pochodzenia. Wyłączone, dopóki go nie włączysz."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "caesar-engines",
+  "name": "CAESAR Engines",
+  "version": "0.1.0",
+  "required": false,
+  "entry": "src/index.ts",
+  "grants": ["ui:panel", "storage:scoped"],
+  "sha256": "54bb7a2abdcb6a830b35ce5054976fdecd2a41fffe4ab8cdc8649d6ae9e1dbe7",
+  "description": {
+    "en": "Local inference engine registry, AGPL-3.0-or-later license compliance gate, secret-scrubbed AI activity log, and zero-ad privacy gate.",
+    "pl": "Rejestr lokalnych silników AI, bramka zgodności licencyjnej AGPL-3.0-or-later, dziennik aktywności AI bez sekretów i bramka zero reklam."
+  }
+}

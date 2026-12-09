@@ -1,0 +1,13 @@
+{
+  "id": "caesar-crew",
+  "name": "Caesar Crew",
+  "version": "0.1.0",
+  "required": false,
+  "entry": "src/index.ts",
+  "grants": ["ui:panel", "storage:scoped", "chat:command"],
+  "sha256": "740a1bbeaf81952095c483243014424de89a94d3481b9fcba4881f52533aff84",
+  "description": {
+    "en": "Crew roles library, hiring with clean memory, retire/restore, managed roster sync, and role budgets.",
+    "pl": "Biblioteka ról załogi, zatrudnianie z czystą pamięcią, emerytura/przywracanie, synchronizacja listy i budżety ról."
+  }
+}

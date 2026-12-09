@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connected devices</title>
+  <link rel="stylesheet" href="/devices.css">
+  <script type="module" src="/devices.js"></script>
+</head>
+<body>
+  <main>
+    <header><p class="eyebrow">CAESAR · DEVICE MESH</p><h1>Connected devices</h1><p>Choose what each paired device may receive. New devices receive nothing until you enable a category.</p></header>
+    <section class="pairing" aria-labelledby="pair-heading">
+      <div><h2 id="pair-heading">Pair a device</h2><p>Create a one-time code. It expires after five minutes.</p></div>
+      <button id="new-pairing" type="button">Create pairing code</button>
+      <output id="pairing-code" aria-live="polite"></output>
+      <p id="pairing-expiry" class="muted" aria-live="polite"></p>
+    </section>
+    <section aria-labelledby="devices-heading">
+      <div class="section-heading"><h2 id="devices-heading">Paired devices</h2><button id="refresh-devices" class="quiet" type="button">Refresh</button></div>
+      <p id="empty-state" class="empty">No devices are paired.</p>
+      <ul id="device-list" aria-label="Paired devices"></ul>
+    </section>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+:root[data-theme="neutral"] {
+  color-scheme: light;
+  --color-canvas: #FAFAF8;
+  --color-surface: #FFFFFF;
+  --color-surface-raised: #F0F1EF;
+  --color-text: #202326;
+  --color-muted: #50565A;
+  --color-ember: #8A3E2C;
+  --color-cyan: #17636A;
+  --color-laurel-gold: #73520A;
+  --color-on-accent: #FFFFFF;
+  --color-border: #70777A;
+  --color-focus: #124F80;
+  --color-danger: #8A2525;
+  --font-ui: Inter, system-ui, sans-serif;
+  --font-display: Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --space-unit: 4px;
+  --radius: 0px;
+  --touch-target-min: 44px;
+  --shadow-surface: 0 8px 24px rgb(24 30 34 / 10%);
+  --focus-width: 3px;
+  --motion-duration: 140ms;
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+}
+
+:root[data-theme="neutral"] body { background: var(--color-canvas); color: var(--color-text); }
+:root[data-theme="neutral"] h1, :root[data-theme="neutral"] h2 { font-family: var(--font-display); }
+:root[data-theme="neutral"] .theme-surface { background: var(--color-surface); border: 1px solid var(--color-border); box-shadow: var(--shadow-surface); }
+:root[data-theme="neutral"] .theme-accent { background: var(--color-ember); color: var(--color-on-accent); }
+:root[data-theme="neutral"] .theme-secondary { background: var(--color-cyan); color: var(--color-on-accent); }
+:root[data-theme="neutral"] .theme-laurel { color: var(--color-laurel-gold); }
+:root[data-theme="neutral"] :focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+:root[data-theme="neutral"] button,
+:root[data-theme="neutral"] a,
+:root[data-theme="neutral"] input,
+:root[data-theme="neutral"] select,
+:root[data-theme="neutral"] textarea,
+:root[data-theme="neutral"] [role="button"] { min-height: var(--touch-target-min); min-width: var(--touch-target-min); border-radius: 0; font: inherit; }

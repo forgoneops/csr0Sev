@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Caesar could not start</title>
+  <style>
+    :root{font-family:Arial,sans-serif;color:#1e2925;background:#f6f7f5}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 82% 0,#e7eee8,transparent 40rem),#f6f7f5}.card{width:min(100%,620px);background:white;border:1px solid #dfe4df;padding:38px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);box-shadow:0 16px 44px #26372c12}.mark{width:42px;height:42px;display:grid;place-items:center;background:#175b45;color:#fff;font-weight:700;font-size:22px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%)}.eyebrow{margin:28px 0 8px;color:#78817c;font-size:12px;letter-spacing:.13em}h1{margin:0;font-size:32px}p{line-height:1.6;color:#59645e}.reason{padding:12px 14px;background:#f6f7f5;border-left:3px solid #a44335;overflow-wrap:anywhere}.actions{display:flex;gap:10px;margin-top:24px}.button{border:0;padding:12px 18px;background:#175b45;color:#fff;font-weight:600;cursor:pointer;text-decoration:none}.language{background:white;border:1px solid #dfe4df;color:#175b45}.language-row{display:flex;justify-content:flex-end;gap:8px;margin-bottom:16px}.language-row label{padding:7px 10px;color:#175b45;cursor:pointer;border:1px solid #dfe4df}.toggle{position:absolute;opacity:0;pointer-events:none}#lang-pl:checked~.card .english{display:none}#lang-en:checked~.card .polish{display:none}.reason{min-height:24px}
+  </style>
+</head>
+<body>
+<input class="toggle" type="radio" name="language" id="lang-en" checked><input class="toggle" type="radio" name="language" id="lang-pl">
+<main class="card"><div class="language-row"><label for="lang-en">English</label><label for="lang-pl">Polski</label></div><div class="mark">C</div>
+  <section class="english"><p class="eyebrow">CAESAR · WORKSPACE</p><h1>Caesar could not start</h1><p>The local screen server did not answer within 15 seconds. Check the reason below, then try again.</p><p class="reason">The sidecar did not become ready.</p><div class="actions"><a class="button" href="caesar://retry">Retry</a></div></section>
+  <section class="polish"><p class="eyebrow">CAESAR · OBSZAR ROBOCZY</p><h1>Nie udało się uruchomić Caesara</h1><p>Lokalny serwer ekranu nie odpowiedział w ciągu 15 sekund. Sprawdź powód poniżej i spróbuj ponownie.</p><p class="reason">Serwer ekranu nie uruchomił się.</p><div class="actions"><a class="button" href="caesar://retry">Ponów</a></div></section>
+</main>
+</body></html>

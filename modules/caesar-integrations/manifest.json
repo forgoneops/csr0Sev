@@ -1,0 +1,13 @@
+{
+  "id": "caesar-integrations",
+  "name": "Mail and Calendar Connections",
+  "version": "0.1.0",
+  "required": false,
+  "entry": "src/index.ts",
+  "grants": ["ui:panel", "storage:scoped", "network:egress"],
+  "sha256": "6ebbc52fce7a7b6e571395485b79729b2fc824f0ae42afed6b87ff9c24985123",
+  "description": {
+    "en": "Read mail and calendar through host-provided connectors, with confirmed outbound mail.",
+    "pl": "Odczyt poczty i kalendarza przez konektory hosta z potwierdzaniem wysyłki."
+  }
+}

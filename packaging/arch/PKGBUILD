@@ -1,0 +1,41 @@
+# Maintainer: CAESAR Project <noreply@caesar.local>
+pkgname=caesar
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Local-first AI workspace, agent crew, and personal brain"
+arch=('x86_64')
+url="https://caesar.local"
+license=('AGPL-3.0-or-later')
+depends=(
+  'webkit2gtk-4.1'
+  'gtk3'
+  'libsoup3'
+  'openssl'
+  'hicolor-icon-theme'
+)
+makedepends=(
+  'bun'
+  'rust'
+  'cargo'
+)
+source=()
+sha256sums=()
+
+build() {
+  cd "${startdir}/../.."
+  bash native/build.sh
+}
+
+package() {
+  cd "${startdir}/../.."
+  install -Dm755 native/src-tauri/target/release/caesar-native \
+    "${pkgdir}/usr/bin/caesar-native"
+  install -Dm755 native/.generated/caesar-shell-server \
+    "${pkgdir}/usr/bin/caesar-shell-server"
+  install -Dm644 packaging/caesar.desktop \
+    "${pkgdir}/usr/share/applications/caesar.desktop"
+  install -Dm644 packaging/caesar.svg \
+    "${pkgdir}/usr/share/icons/hicolor/scalable/apps/caesar.svg"
+  install -Dm644 LICENSE \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

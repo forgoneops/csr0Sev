@@ -1,0 +1,1281 @@
+/* Theme pack: CAESAR Precision Dark — Engineered after Linear & Raycast craft:
+   achromatic luminance ladder (#08090A -> #0E0F12 -> #13151A -> #1A1C22),
+   Inter OpenType (cv01, ss03), tabular-nums, tactile keycaps, restrained Ember punctuation,
+   and CAESAR's signature 45° Top-Right + Bottom-Left chamfered corners. Zero border-radius. */
+:root[data-theme="neo-roma"] {
+  color-scheme: dark;
+  --color-canvas: #0B0A0C;
+  --color-surface: #131114;
+  --color-surface-raised: #1C181C;
+  --color-text: #F2ECE4;
+  --color-muted: #A49B92;
+  --color-ember: #E27A43;
+  --color-cyan: #72AEBC;
+  --color-laurel-gold: #D9B574;
+  --color-on-accent: #0B0A0C;
+  --color-border: #2D2726;
+  --color-focus: #E27A43;
+  --color-danger: #E86F70;
+  --p1r: 226, 122, 67;
+  --p2r: 114, 174, 188;
+  --glass-edge: rgba(242, 236, 228, 0.11);
+  --glass-edge-hi: rgba(242, 236, 228, 0.20);
+  --glass-line: rgba(242, 236, 228, 0.075);
+  --glass-slab: linear-gradient(180deg, rgba(20, 17, 21, 0.80) 0%, rgba(12, 10, 13, 0.86) 100%);
+  --glass-slab-hi: linear-gradient(180deg, rgba(28, 24, 29, 0.84) 0%, rgba(17, 15, 19, 0.90) 100%);
+  --cut-sm: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+  --cut-lg: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  --ease-ui: cubic-bezier(0.22, 1, 0.32, 1);
+  --ink: var(--color-text);
+  --muted: var(--color-muted);
+  --line: var(--glass-line);
+  --paper: var(--color-surface);
+  --green: var(--color-ember);
+  --mint: rgba(var(--p1r), 0.12);
+  --orange: var(--color-laurel-gold);
+  --red: var(--color-danger);
+  --shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.85);
+  --font-ui: Inter, system-ui, sans-serif;
+  --font-display: Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --space-unit: 4px;
+  --radius: 0px;
+  --touch-target-min: 44px;
+  --shadow-surface: 0 20px 50px rgb(0 0 0 / 60%);
+  --focus-width: 3px;
+  --motion-duration: 140ms;
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-feature-settings: "cv01", "ss03", "calt", "kern";
+}
+
+/* Palettes: the accent slots (--color-ember = primary, --color-cyan = secondary) are re-pointed; default is ember. */
+:root[data-theme="neo-roma"][data-palette="neon"] { --color-ember: #39FF9C; --color-cyan: #FF2E97; --color-focus: #39FF9C; --p1r: 57, 255, 156; --p2r: 255, 46, 151; }
+:root[data-theme="neo-roma"][data-palette="ice"] { --color-ember: #7CC8FF; --color-cyan: #B9A8FF; --color-focus: #7CC8FF; --p1r: 124, 200, 255; --p2r: 185, 168, 255; }
+:root[data-theme="neo-roma"][data-palette="aurum"] { --color-ember: #E8C57A; --color-cyan: #FF9A5C; --color-focus: #E8C57A; --p1r: 232, 197, 122; --p2r: 255, 154, 92; }
+
+:root[data-theme="neo-roma"] body {
+  position: relative;
+  background:
+    radial-gradient(65% 42% at 75% -8%, rgba(var(--p1r), 0.10) 0%, transparent 65%),
+    radial-gradient(50% 40% at 22% 92%, rgba(var(--p2r), 0.06) 0%, transparent 60%),
+    var(--color-canvas);
+  background-attachment: fixed;
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: 0.006em;
+}
+/* Full-viewport atmospheric Ember ASCII art backdrop — fades in strictly BELOW the tab banners */
+:root[data-theme="neo-roma"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    url("/themes/neo-roma/art/bg-a.webp") center/cover no-repeat,
+    url("/themes/neo-roma/art/bg-b.webp") right bottom/cover no-repeat;
+  opacity: 0.28;
+  filter: saturate(0.88) contrast(1.04);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0px, transparent 152px, rgba(0, 0, 0, 0.88) 236px, rgba(0, 0, 0, 0.44) 100%);
+  mask-image: linear-gradient(180deg, transparent 0px, transparent 152px, rgba(0, 0, 0, 0.88) 236px, rgba(0, 0, 0, 0.44) 100%);
+}
+
+/* Soft, non-aggressive atmospheric tab banners (classic Neo-Roma soul, calm cinema fade) */
+:root[data-theme="neo-roma"] .shell,
+:root[data-theme="neo-roma"] .chat-stage {
+  position: relative;
+}
+:root[data-theme="neo-roma"] main.shell::before,
+:root[data-theme="neo-roma"] #operationsView::before,
+:root[data-theme="neo-roma"] #deskView::before,
+:root[data-theme="neo-roma"] #brainView::before,
+:root[data-theme="neo-roma"] #approvalsView::before,
+:root[data-theme="neo-roma"] #updaterView::before,
+:root[data-theme="neo-roma"] #chatView .chat-stage::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 156px;
+  pointer-events: none;
+  z-index: 0;
+  background-size: cover;
+  background-position: center 35%;
+  background-repeat: no-repeat;
+  filter: saturate(0.68) brightness(0.72) contrast(1.04);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.24) 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.24) 55%, transparent 100%);
+}
+:root[data-theme="neo-roma"] main.shell::before { background-image: url("/themes/neo-roma/art/banner-command.webp"); }
+:root[data-theme="neo-roma"] #operationsView::before { background-image: url("/themes/neo-roma/art/banner-warroom.webp"); }
+:root[data-theme="neo-roma"] #chatView .chat-stage::before { background-image: url("/themes/neo-roma/art/banner-warroom.webp"); height: 112px; opacity: 0.72; }
+:root[data-theme="neo-roma"] #deskView::before { background-image: url("/themes/neo-roma/art/banner-forge.webp"); }
+:root[data-theme="neo-roma"] #brainView::before { background-image: url("/themes/neo-roma/art/banner-archive.webp"); }
+:root[data-theme="neo-roma"] #approvalsView::before,
+:root[data-theme="neo-roma"] #updaterView::before { background-image: url("/themes/neo-roma/art/banner-system.webp"); }
+:root[data-theme="neo-roma"] .shell > :not(.desk-subnav),
+:root[data-theme="neo-roma"] #chatView .chat-stage > * {
+  position: relative;
+  z-index: 1;
+}
+:root[data-theme="neo-roma"] .desk-subnav {
+  z-index: 1;
+}
+:root[data-theme="neo-roma"] .shell > .workspace-card {
+  z-index: 20;
+  clip-path: none; /* base clip-path would clip the dropdown .menu */
+}
+:root[data-theme="neo-roma"] .menu {
+  z-index: 50;
+}
+
+:root[data-theme="neo-roma"] h1,
+:root[data-theme="neo-roma"] h2 {
+  font-family: var(--font-display);
+  color: var(--color-text);
+  font-weight: 560;
+  letter-spacing: -0.032em;
+}
+
+/* Tabular figures on all counters, metrics, prices, badges & keyboard caps */
+:root[data-theme="neo-roma"] .ops-metric strong,
+:root[data-theme="neo-roma"] .ops-metric small,
+:root[data-theme="neo-roma"] .budget-pill,
+:root[data-theme="neo-roma"] .nav-badge,
+:root[data-theme="neo-roma"] .board-tab .number,
+:root[data-theme="neo-roma"] .version,
+:root[data-theme="neo-roma"] .kbd-cap {
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme="neo-roma"] .theme-surface {
+  background: var(--glass-slab);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow-surface);
+}
+:root[data-theme="neo-roma"] .theme-accent { background: var(--color-ember); color: var(--color-on-accent); }
+:root[data-theme="neo-roma"] .theme-secondary { background: var(--color-cyan); color: var(--color-on-accent); }
+:root[data-theme="neo-roma"] .theme-laurel { color: var(--color-laurel-gold); }
+:root[data-theme="neo-roma"] :focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+
+:root[data-theme="neo-roma"] button,
+:root[data-theme="neo-roma"] a,
+:root[data-theme="neo-roma"] input,
+:root[data-theme="neo-roma"] select,
+:root[data-theme="neo-roma"] textarea,
+:root[data-theme="neo-roma"] [role="button"] {
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+  border-radius: 0;
+  font: inherit;
+}
+
+/* ============================================================================
+   SIGNATURE CHAMFERED CORNERS (Top-Right + Bottom-Left 45°)
+   ============================================================================ */
+:root[data-theme="neo-roma"] .button::before,
+:root[data-theme="neo-roma"] .icon-button::before,
+:root[data-theme="neo-roma"] .strip-arrow::before,
+:root[data-theme="neo-roma"] .language::before,
+:root[data-theme="neo-roma"] .board-tab::before,
+:root[data-theme="neo-roma"] .segmented button::before {
+  clip-path: var(--cut-sm);
+}
+
+:root[data-theme="neo-roma"] .sidebar-cmd-trigger,
+:root[data-theme="neo-roma"] .nav-tab,
+:root[data-theme="neo-roma"] .inbox-toggle,
+:root[data-theme="neo-roma"] .theme-toggle,
+:root[data-theme="neo-roma"] .motion-toggle,
+:root[data-theme="neo-roma"] .mini-btn,
+:root[data-theme="neo-roma"] .segmented,
+:root[data-theme="neo-roma"] .session-row,
+:root[data-theme="neo-roma"] .model-opt,
+:root[data-theme="neo-roma"] .desk-row,
+:root[data-theme="neo-roma"] .rule-row,
+:root[data-theme="neo-roma"] .crew-card,
+:root[data-theme="neo-roma"] .ops-work-card,
+:root[data-theme="neo-roma"] .ops-crew-card,
+:root[data-theme="neo-roma"] .ops-waiting-item,
+:root[data-theme="neo-roma"] .op-card,
+:root[data-theme="neo-roma"] .op-row,
+:root[data-theme="neo-roma"] .op-diff-file,
+:root[data-theme="neo-roma"] .cmd-palette-item,
+:root[data-theme="neo-roma"] .inbox-menu-item,
+:root[data-theme="neo-roma"] .msg-user,
+:root[data-theme="neo-roma"] .budget-pill,
+:root[data-theme="neo-roma"] .local-pill,
+:root[data-theme="neo-roma"] .att-chip,
+:root[data-theme="neo-roma"] .primary-badge,
+:root[data-theme="neo-roma"] .chat-starter-chip,
+:root[data-theme="neo-roma"] .chibi-avatar-btn,
+:root[data-theme="neo-roma"] .chibi-toggle-btn {
+  clip-path: var(--cut-sm);
+}
+
+:root[data-theme="neo-roma"] .workspace-card::before,
+:root[data-theme="neo-roma"] .grid-shell,
+:root[data-theme="neo-roma"] .tile,
+:root[data-theme="neo-roma"] .chat-panel,
+:root[data-theme="neo-roma"] .chat-composer,
+:root[data-theme="neo-roma"] .ops-lane,
+:root[data-theme="neo-roma"] .setup-banner,
+:root[data-theme="neo-roma"] .setup-wizard,
+:root[data-theme="neo-roma"] .updater-card,
+:root[data-theme="neo-roma"] .approval-card,
+:root[data-theme="neo-roma"] .tab-panel,
+:root[data-theme="neo-roma"] .tab-card,
+:root[data-theme="neo-roma"] .menu,
+:root[data-theme="neo-roma"] .inbox-menu,
+:root[data-theme="neo-roma"] .chibi-bubble,
+:root[data-theme="neo-roma"] dialog {
+  clip-path: var(--cut-lg);
+}
+
+:root[data-theme="neo-roma"] input:not([type="checkbox"]):not([type="radio"]),
+:root[data-theme="neo-roma"] textarea,
+:root[data-theme="neo-roma"] select,
+:root[data-theme="neo-roma"] .text-input,
+:root[data-theme="neo-roma"] .search {
+  clip-path: var(--cut-sm);
+}
+:root[data-theme="neo-roma"] .chat-composer .chat-input,
+:root[data-theme="neo-roma"] .search input {
+  clip-path: none;
+}
+
+/* Raycast-style tactile keyboard keycaps */
+:root[data-theme="neo-roma"] .kbd-cap {
+  background: linear-gradient(180deg, #21232B 0%, #14161B 100%);
+  border: 0;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.6);
+  color: #A6ACB8;
+  font-size: 10px;
+  padding: 4px 6px;
+}
+
+/* ============================================================================
+   DESKTOP APP-SHELL (100vh Linear / Raycast Left Sidebar + Workspace)
+   ============================================================================ */
+@media (min-width: 961px) {
+  :root[data-theme="neo-roma"] .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 244px;
+    height: 100vh;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 16px 12px 14px;
+    background: #0F0D10;
+    border-bottom: 0;
+    border-right: 1px solid var(--glass-line);
+    box-shadow: none;
+  }
+  :root[data-theme="neo-roma"] .topbar::before,
+  :root[data-theme="neo-roma"] .topbar::after {
+    display: none;
+  }
+  :root[data-theme="neo-roma"] .brand {
+    padding: 2px 6px 10px;
+    border-bottom: 0;
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.20em;
+  }
+  :root[data-theme="neo-roma"] .sidebar-cmd-trigger {
+    display: flex;
+    width: 100%;
+    padding: 0 10px;
+    min-height: 44px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.02) 100%);
+    border: 0;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.09);
+    color: var(--color-muted);
+    margin-bottom: 4px;
+    transition: background var(--motion-duration) var(--ease-ui), color var(--motion-duration) var(--ease-ui);
+  }
+  :root[data-theme="neo-roma"] .sidebar-cmd-trigger:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.095) 0%, rgba(255, 255, 255, 0.04) 100%);
+    color: var(--color-text);
+  }
+  :root[data-theme="neo-roma"] .shell-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    flex: 1;
+    overflow-y: auto;
+    padding: 2px 0;
+  }
+  :root[data-theme="neo-roma"] .nav-tab {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 0 12px;
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+    color: var(--color-muted);
+    font-weight: 500;
+    font-size: 13px;
+    box-shadow: none;
+    transition: background var(--motion-duration) var(--ease-ui), color var(--motion-duration) var(--ease-ui);
+  }
+  :root[data-theme="neo-roma"] .nav-tab:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--color-text);
+  }
+  :root[data-theme="neo-roma"] .nav-tab.active {
+    background: linear-gradient(90deg, rgba(var(--p1r), 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+    color: var(--color-text);
+    font-weight: 560;
+    box-shadow: inset 2px 0 0 var(--color-ember);
+  }
+  :root[data-theme="neo-roma"] .nav-tab.active .ui-ic {
+    color: var(--color-ember);
+  }
+  :root[data-theme="neo-roma"] .topbar-right {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--glass-line);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+    align-items: center;
+  }
+  :root[data-theme="neo-roma"] .inbox-toggle {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
+    border: 0;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.08);
+    color: #D4D7DF;
+    font-size: 12px;
+    padding: 0 12px;
+  }
+  :root[data-theme="neo-roma"] .theme-toggle,
+  :root[data-theme="neo-roma"] .motion-toggle {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: flex-start;
+    background: transparent;
+    border: 0;
+    color: var(--color-muted);
+    font-size: 11px;
+    padding: 0 10px;
+    min-height: 44px;
+  }
+  :root[data-theme="neo-roma"] .theme-toggle:hover,
+  :root[data-theme="neo-roma"] .motion-toggle:hover,
+  :root[data-theme="neo-roma"] .inbox-toggle:hover {
+    background: rgba(255, 255, 255, 0.065);
+    color: var(--color-text);
+  }
+  :root[data-theme="neo-roma"] .local-mark {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 8px;
+    font-size: 11px;
+    color: var(--color-muted);
+  }
+  :root[data-theme="neo-roma"] .local-mark span {
+    display: inline !important;
+  }
+  :root[data-theme="neo-roma"] .language {
+    justify-self: end;
+    --control-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%);
+    --control-line: rgba(255, 255, 255, 0.12);
+  }
+  :root[data-theme="neo-roma"] .inbox-menu {
+    top: auto;
+    bottom: 130px;
+    left: 254px;
+    right: auto;
+  }
+
+  /* Main content shifts right of the fixed sidebar */
+  :root[data-theme="neo-roma"] .shell {
+    margin-left: 244px;
+    max-width: none;
+    width: calc(100% - 244px);
+    padding: 28px 40px 44px;
+  }
+  :root[data-theme="neo-roma"] .welcome { margin-bottom: 20px; }
+  :root[data-theme="neo-roma"] .dashboard-head { margin: 24px 0 14px; }
+
+  /* Full-height Claude / ChatGPT-grade Chat view */
+  :root[data-theme="neo-roma"] .chat-shell.shell {
+    padding: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+  :root[data-theme="neo-roma"] .chat-layout {
+    display: grid;
+    grid-template-columns: 272px minmax(0, 1fr);
+    gap: 0;
+    height: 100vh;
+    align-items: stretch;
+  }
+  :root[data-theme="neo-roma"] .chat-sidebar {
+    height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+    padding: 16px 14px 24px;
+    gap: 18px;
+    background: #121013;
+    border-right: 1px solid var(--glass-line);
+    align-content: start;
+  }
+  :root[data-theme="neo-roma"] .chat-sidebar .chat-panel {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    clip-path: none;
+  }
+  :root[data-theme="neo-roma"] .chat-stage {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    min-width: 0;
+    clip-path: none;
+  }
+  :root[data-theme="neo-roma"] .chat-header {
+    padding: 10px 28px;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--glass-line);
+    background: rgba(11, 10, 12, 0.56);
+    backdrop-filter: blur(12px);
+  }
+  :root[data-theme="neo-roma"] .chat-messages {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 28px 24px 16px;
+    align-content: start;
+  }
+  :root[data-theme="neo-roma"] .chat-empty {
+    min-height: 46vh;
+    color: var(--color-text);
+  }
+  :root[data-theme="neo-roma"] .chat-empty-title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 560;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
+  }
+  :root[data-theme="neo-roma"] .chat-starter-chip {
+    background: linear-gradient(180deg, #16181F 0%, #101217 100%);
+    border: 0;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.10);
+    color: var(--color-text);
+  }
+  :root[data-theme="neo-roma"] .chat-starter-chip:hover {
+    background: linear-gradient(180deg, #1D202A 0%, #15171F 100%);
+    box-shadow: inset 0 1px rgba(var(--p1r), 0.45);
+    transform: translateY(-1px);
+  }
+  :root[data-theme="neo-roma"] .chat-starter-chip strong { color: #F5F6F8; }
+  :root[data-theme="neo-roma"] .chat-starter-chip span { color: var(--color-muted); }
+
+  :root[data-theme="neo-roma"] .chat-composer {
+    width: calc(100% - 140px);
+    max-width: 740px;
+    margin: 0 auto 22px;
+    padding: 14px 16px 12px;
+    background: var(--glass-slab-hi);
+    border: 0;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.12), 0 18px 40px -20px rgba(0, 0, 0, 0.85);
+  }
+  :root[data-theme="neo-roma"] .chat-composer:focus-within {
+    box-shadow: inset 0 1px rgba(var(--p1r), 0.55), 0 18px 40px -20px rgba(0, 0, 0, 0.9);
+  }
+  :root[data-theme="neo-roma"] .chat-composer .chat-input {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 4px 2px 10px;
+    min-height: 48px;
+    resize: none;
+  }
+  :root[data-theme="neo-roma"] .chat-composer .chat-input:focus {
+    border: 0;
+    box-shadow: none;
+  }
+  :root[data-theme="neo-roma"] .composer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--glass-line);
+  }
+}
+
+/* Mobile / narrow topbar fallback (<= 960px) */
+@media (max-width: 960px) {
+  :root[data-theme="neo-roma"] .topbar {
+    background: rgba(11, 12, 15, 0.94);
+    border-bottom: 1px solid var(--glass-edge);
+    backdrop-filter: blur(14px);
+  }
+  :root[data-theme="neo-roma"] .shell-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  :root[data-theme="neo-roma"] .nav-tab {
+    background: transparent;
+    border: 0;
+    color: var(--color-muted);
+    padding: 0 12px;
+  }
+  :root[data-theme="neo-roma"] .nav-tab.active {
+    background: rgba(var(--p1r), 0.16);
+    color: var(--color-text);
+  }
+  :root[data-theme="neo-roma"] .desk-subnav {
+    position: relative;
+    top: auto;
+    z-index: 1;
+  }
+}
+
+/* Brand mark & live status dot */
+:root[data-theme="neo-roma"] .brand-mark {
+  background: linear-gradient(180deg, rgba(var(--p1r), 0.22), rgba(var(--p1r), 0.06));
+  border: 0;
+  clip-path: var(--cut-sm);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.16);
+}
+:root[data-theme="neo-roma"] .local-mark i {
+  background: #27A644;
+  box-shadow: 0 0 7px rgba(39, 166, 68, 0.72);
+}
+
+/* Linear-grade achromatic dark slabs with crisp 1px top light */
+:root[data-theme="neo-roma"] .workspace-card::before,
+:root[data-theme="neo-roma"] .chat-panel,
+:root[data-theme="neo-roma"] .setup-wizard,
+:root[data-theme="neo-roma"] .updater-card,
+:root[data-theme="neo-roma"] .tab-panel,
+:root[data-theme="neo-roma"] .tab-card,
+:root[data-theme="neo-roma"] dialog {
+  background: var(--glass-slab);
+  border: 0;
+  color: var(--color-text);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.10);
+}
+:root[data-theme="neo-roma"] dialog::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(6px);
+}
+:root[data-theme="neo-roma"] .grid-shell {
+  background: var(--glass-slab);
+  border: 0;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.08);
+}
+:root[data-theme="neo-roma"] .tile {
+  background: var(--glass-slab-hi);
+  border: 0;
+  color: var(--color-text);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.11);
+  transition: transform var(--motion-duration) var(--ease-ui), box-shadow var(--motion-duration) var(--ease-ui);
+}
+:root[data-theme="neo-roma"] .tile:hover {
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.18);
+}
+:root[data-theme="neo-roma"] .tile::before { background: var(--color-ember); opacity: 0.85; }
+:root[data-theme="neo-roma"] .tile.app::before { background: var(--color-cyan); opacity: 0.85; }
+:root[data-theme="neo-roma"] .tile-kind { color: var(--color-muted); }
+:root[data-theme="neo-roma"] .empty-mark { color: var(--color-muted); opacity: 0.55; }
+
+/* Operations Kanban lane status dots (Linear-style instant scannability) */
+:root[data-theme="neo-roma"] .ops-lane-head > span:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  vertical-align: middle;
+  background: #6B7280;
+}
+:root[data-theme="neo-roma"] .ops-work-grid .ops-lane:nth-child(2) .ops-lane-head > span:first-child::before {
+  background: var(--color-ember);
+  box-shadow: 0 0 6px rgba(var(--p1r), 0.75);
+}
+:root[data-theme="neo-roma"] .ops-work-grid .ops-lane:nth-child(3) .ops-lane-head > span:first-child::before {
+  background: var(--color-laurel-gold);
+}
+:root[data-theme="neo-roma"] .ops-work-grid .ops-lane:nth-child(4) .ops-lane-head > span:first-child::before {
+  background: #27A644;
+}
+
+/* Laser-sharp 2-layer chamfered buttons: ::before = crisp 1px metallic rim on all 6 edges (no blurry drop-shadow), ::after = inset 1px inner fill */
+:root[data-theme="neo-roma"] .button::before,
+:root[data-theme="neo-roma"] .icon-button::before,
+:root[data-theme="neo-roma"] .strip-arrow::before,
+:root[data-theme="neo-roma"] .language::before,
+:root[data-theme="neo-roma"] .board-tab::before,
+:root[data-theme="neo-roma"] .segmented button::before {
+  clip-path: var(--cut-sm);
+  filter: none !important;
+  background: var(--btn-rim, rgba(242, 236, 228, 0.16));
+}
+:root[data-theme="neo-roma"] .button::after,
+:root[data-theme="neo-roma"] .icon-button::after,
+:root[data-theme="neo-roma"] .strip-arrow::after,
+:root[data-theme="neo-roma"] .language::after,
+:root[data-theme="neo-roma"] .board-tab::after,
+:root[data-theme="neo-roma"] .segmented button::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--btn-fill, linear-gradient(180deg, #1E1A1E 0%, #131114 100%));
+  clip-path: polygon(0 0, calc(100% - 6.5px) 0, 100% 6.5px, 100% 100%, 6.5px 100%, 0 calc(100% - 6.5px));
+  transition: background 140ms ease;
+}
+
+:root[data-theme="neo-roma"] .button.primary {
+  --btn-rim: linear-gradient(135deg, rgba(var(--p1r), 0.75) 0%, rgba(242, 236, 228, 0.12) 48%, rgba(var(--p2r), 0.60) 100%);
+  --btn-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, transparent 42%), linear-gradient(135deg, rgba(var(--p1r), 0.30) 0%, rgba(var(--p1r), 0.08) 58%, rgba(var(--p2r), 0.20) 100%), linear-gradient(180deg, #19161A 0%, #0F0D10 100%);
+  color: var(--color-text);
+  font-weight: 560;
+  letter-spacing: 0.01em;
+}
+@media (hover: hover) {
+  :root[data-theme="neo-roma"] .button.primary:hover {
+    --btn-rim: linear-gradient(135deg, rgba(var(--p1r), 0.95) 0%, rgba(242, 236, 228, 0.22) 48%, rgba(var(--p2r), 0.80) 100%);
+    --btn-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, transparent 42%), linear-gradient(135deg, rgba(var(--p1r), 0.42) 0%, rgba(var(--p1r), 0.13) 58%, rgba(var(--p2r), 0.28) 100%), linear-gradient(180deg, #19161A 0%, #0F0D10 100%);
+    color: #FFFFFF;
+  }
+}
+:root[data-theme="neo-roma"] .button.primary::after { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+:root[data-theme="neo-roma"] .button.secondary,
+:root[data-theme="neo-roma"] .icon-button,
+:root[data-theme="neo-roma"] .strip-arrow,
+:root[data-theme="neo-roma"] .language,
+:root[data-theme="neo-roma"] .board-tab {
+  --btn-rim: linear-gradient(180deg, rgba(242, 236, 228, 0.14) 0%, rgba(242, 236, 228, 0.04) 100%);
+  --btn-fill: linear-gradient(180deg, #1B181C 0%, #121014 100%);
+  color: var(--color-text);
+}
+@media (hover: hover) {
+  :root[data-theme="neo-roma"] .button.secondary:hover,
+  :root[data-theme="neo-roma"] .icon-button:hover,
+  :root[data-theme="neo-roma"] .strip-arrow:hover,
+  :root[data-theme="neo-roma"] .language:hover,
+  :root[data-theme="neo-roma"] .board-tab:hover {
+    --btn-rim: linear-gradient(180deg, rgba(242, 236, 228, 0.24) 0%, rgba(242, 236, 228, 0.08) 100%);
+    --btn-fill: linear-gradient(180deg, #231F25 0%, #171419 100%);
+  }
+}
+:root[data-theme="neo-roma"] .board-tab.active {
+  --btn-rim: linear-gradient(135deg, rgba(var(--p1r), 0.65) 0%, rgba(242, 236, 228, 0.10) 50%, rgba(var(--p2r), 0.45) 100%);
+  --btn-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, transparent 42%), linear-gradient(135deg, rgba(var(--p1r), 0.22) 0%, rgba(var(--p1r), 0.06) 58%, rgba(var(--p2r), 0.14) 100%), linear-gradient(180deg, #19161A 0%, #0F0D10 100%);
+  color: var(--color-text);
+}
+:root[data-theme="neo-roma"] .board-tab .number { color: var(--color-muted); }
+:root[data-theme="neo-roma"] .board-tab.active .number { color: var(--color-ember); }
+:root[data-theme="neo-roma"] .segmented button {
+  --btn-rim: transparent;
+  --btn-fill: transparent;
+  color: var(--color-muted);
+}
+:root[data-theme="neo-roma"] .segmented button.active {
+  --btn-rim: linear-gradient(180deg, rgba(242, 236, 228, 0.24) 0%, rgba(242, 236, 228, 0.08) 100%);
+  --btn-fill: linear-gradient(180deg, #242026 0%, #171419 100%);
+  color: var(--color-text);
+}
+:root[data-theme="neo-roma"] .desk-subnav .button.secondary {
+  --btn-rim: transparent;
+  --btn-fill: transparent;
+  color: var(--color-muted);
+  font-weight: 500;
+}
+:root[data-theme="neo-roma"] .desk-subnav .button.secondary:hover {
+  --btn-rim: rgba(242, 236, 228, 0.10);
+  --btn-fill: rgba(242, 236, 228, 0.04);
+  color: var(--color-text);
+}
+:root[data-theme="neo-roma"] .desk-subnav .button.secondary.active {
+  --btn-rim: linear-gradient(135deg, rgba(var(--p1r), 0.70) 0%, rgba(var(--p2r), 0.40) 100%);
+  --btn-fill: linear-gradient(90deg, rgba(var(--p1r), 0.18) 0%, rgba(20, 17, 21, 0.85) 100%);
+  color: var(--color-text);
+  font-weight: 560;
+}
+
+:root[data-theme="neo-roma"] .mini-btn {
+  background: linear-gradient(180deg, rgba(242, 236, 228, 0.07) 0%, rgba(242, 236, 228, 0.02) 100%);
+  border: 0;
+  box-shadow: inset 0 1px rgba(242, 236, 228, 0.14);
+  color: var(--color-muted);
+  font-weight: 500;
+}
+:root[data-theme="neo-roma"] .mini-btn:hover {
+  background: linear-gradient(180deg, rgba(242, 236, 228, 0.12) 0%, rgba(242, 236, 228, 0.05) 100%);
+  color: var(--color-text);
+}
+
+/* Global recessed dark inputs */
+:root[data-theme="neo-roma"] input:not([type="checkbox"]):not([type="radio"]),
+:root[data-theme="neo-roma"] textarea,
+:root[data-theme="neo-roma"] select,
+:root[data-theme="neo-roma"] .text-input,
+:root[data-theme="neo-roma"] .chat-input,
+:root[data-theme="neo-roma"] .cp-input,
+:root[data-theme="neo-roma"] .search,
+:root[data-theme="neo-roma"] .search input,
+:root[data-theme="neo-roma"] .chat-inline-field select {
+  background: #0A0B0E;
+  color: var(--color-text);
+  border: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+}
+:root[data-theme="neo-roma"] .search input {
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-theme="neo-roma"] input::placeholder,
+:root[data-theme="neo-roma"] textarea::placeholder {
+  color: rgba(142, 148, 160, 0.56);
+}
+:root[data-theme="neo-roma"] input:focus,
+:root[data-theme="neo-roma"] textarea:focus,
+:root[data-theme="neo-roma"] select:focus,
+:root[data-theme="neo-roma"] .text-input:focus {
+  box-shadow: inset 0 0 0 1px rgba(var(--p1r), 0.72);
+  outline: none;
+}
+
+/* Clean, compact rows & cards */
+:root[data-theme="neo-roma"] .crew-strip { gap: 6px; margin-top: 6px; }
+:root[data-theme="neo-roma"] .crew-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 0;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.07);
+  padding: 6px 8px;
+  gap: 4px;
+}
+:root[data-theme="neo-roma"] .crew-card.crew-primary {
+  background: linear-gradient(180deg, rgba(var(--p1r), 0.14), rgba(var(--p1r), 0.05));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.12), inset 2px 0 0 var(--color-ember);
+}
+:root[data-theme="neo-roma"] .crew-actions {
+  border-top: 1px solid var(--glass-line);
+  padding-top: 4px;
+  gap: 4px;
+}
+:root[data-theme="neo-roma"] .crew-actions .mini-btn {
+  background: transparent;
+  box-shadow: none;
+  padding: 0 6px;
+  font-size: 11px;
+  color: var(--color-muted);
+}
+:root[data-theme="neo-roma"] .crew-actions .mini-btn:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--color-text);
+}
+
+:root[data-theme="neo-roma"] .desk-row,
+:root[data-theme="neo-roma"] .rule-row,
+:root[data-theme="neo-roma"] .approval-card,
+:root[data-theme="neo-roma"] .session-row,
+:root[data-theme="neo-roma"] .model-opt,
+:root[data-theme="neo-roma"] .setup-agent-row,
+:root[data-theme="neo-roma"] .catalogue-item,
+:root[data-theme="neo-roma"] .queue-item,
+:root[data-theme="neo-roma"] .cp-session,
+:root[data-theme="neo-roma"] .cp-approval,
+:root[data-theme="neo-roma"] .ops-waiting-item,
+:root[data-theme="neo-roma"] .ops-lane,
+:root[data-theme="neo-roma"] .ops-crew-card,
+:root[data-theme="neo-roma"] .op-card,
+:root[data-theme="neo-roma"] .op-row,
+:root[data-theme="neo-roma"] .op-diff-file {
+  background: rgba(255, 255, 255, 0.032);
+  color: var(--color-text);
+  border: 0;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.07);
+}
+:root[data-theme="neo-roma"] .ops-work-card {
+  background: #101116;
+  color: var(--color-text);
+  border: 0;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.08);
+}
+:root[data-theme="neo-roma"] .desk-row:hover,
+:root[data-theme="neo-roma"] .session-row:hover,
+:root[data-theme="neo-roma"] .model-opt:hover,
+:root[data-theme="neo-roma"] .cp-session:hover {
+  background: rgba(255, 255, 255, 0.065);
+}
+:root[data-theme="neo-roma"] .session-row.active,
+:root[data-theme="neo-roma"] .model-opt.active {
+  background: linear-gradient(90deg, rgba(var(--p1r), 0.15) 0%, rgba(255, 255, 255, 0.04) 100%);
+  box-shadow: inset 2px 0 0 var(--color-ember);
+  color: var(--color-text);
+}
+
+/* Raycast-grade Command Palette & Inbox */
+:root[data-theme="neo-roma"] #commandPaletteDialog {
+  background: linear-gradient(180deg, #161820 0%, #101117 100%);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.14), 0 32px 80px rgba(0, 0, 0, 0.85);
+}
+:root[data-theme="neo-roma"] .cmd-palette-item,
+:root[data-theme="neo-roma"] .inbox-menu-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 0;
+  color: var(--color-text);
+}
+:root[data-theme="neo-roma"] .cmd-palette-item.active,
+:root[data-theme="neo-roma"] .cmd-palette-item:hover,
+:root[data-theme="neo-roma"] .inbox-menu-item:hover {
+  background: linear-gradient(90deg, rgba(var(--p1r), 0.22) 0%, rgba(var(--p1r), 0.08) 100%);
+  box-shadow: inset 2px 0 0 var(--color-ember);
+  color: #FFFFFF;
+}
+:root[data-theme="neo-roma"] .cmd-palette-item.active small,
+:root[data-theme="neo-roma"] .cmd-palette-item:hover small {
+  color: #FCE2CE;
+}
+
+/* Chat messages */
+:root[data-theme="neo-roma"] .msg {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--glass-line);
+  padding: 16px 4px;
+  color: var(--color-text);
+}
+:root[data-theme="neo-roma"] .msg-user {
+  background: var(--glass-slab-hi);
+  border: 0;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.11);
+  padding: 14px 18px;
+}
+:root[data-theme="neo-roma"] .msg-error,
+:root[data-theme="neo-roma"] .cp-msg-error,
+:root[data-theme="neo-roma"] .cp-error,
+:root[data-theme="neo-roma"] .notice {
+  background: rgba(240, 113, 126, 0.10);
+  border: 0;
+  box-shadow: inset 2px 0 0 var(--color-danger);
+  color: #FFD0D6;
+}
+:root[data-theme="neo-roma"] .recovery,
+:root[data-theme="neo-roma"] .budget-banner,
+:root[data-theme="neo-roma"] .cp-msg-system,
+:root[data-theme="neo-roma"] .warning-copy,
+:root[data-theme="neo-roma"] .secrets-fallback,
+:root[data-theme="neo-roma"] .setup-fit-tight {
+  background: rgba(var(--p1r), 0.10);
+  border: 0;
+  box-shadow: inset 2px 0 0 var(--color-ember);
+  color: var(--color-laurel-gold);
+}
+:root[data-theme="neo-roma"] .setup-banner,
+:root[data-theme="neo-roma"] .setup-status-ok,
+:root[data-theme="neo-roma"] .setup-fit-fits,
+:root[data-theme="neo-roma"] .secrets-keyring {
+  background: rgba(39, 166, 68, 0.10);
+  border: 0;
+  box-shadow: inset 2px 0 0 #27A644;
+  color: #B4EBC1;
+}
+:root[data-theme="neo-roma"] .msg-detail,
+:root[data-theme="neo-roma"] .approval-card pre,
+:root[data-theme="neo-roma"] .cp-payload,
+:root[data-theme="neo-roma"] .chat-queue {
+  background: #0A0B0E;
+  border: 0;
+  color: var(--color-text);
+}
+:root[data-theme="neo-roma"] .msg-actions button,
+:root[data-theme="neo-roma"] .queue-item button,
+:root[data-theme="neo-roma"] .tile-controls button,
+:root[data-theme="neo-roma"] .tile-size button,
+:root[data-theme="neo-roma"] .tile-focus {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.02) 100%);
+  border: 0;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.10);
+  color: var(--color-text);
+  clip-path: var(--cut-sm);
+}
+:root[data-theme="neo-roma"] .msg-actions button:hover,
+:root[data-theme="neo-roma"] .tile-focus:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 100%);
+}
+:root[data-theme="neo-roma"] .budget-pill,
+:root[data-theme="neo-roma"] .local-pill,
+:root[data-theme="neo-roma"] .att-chip {
+  background: rgba(255, 255, 255, 0.05);
+  border: 0;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.09);
+  color: var(--color-muted);
+}
+:root[data-theme="neo-roma"] .primary-badge {
+  background: rgba(var(--p1r), 0.20);
+  box-shadow: inset 0 0 0 1px rgba(var(--p1r), 0.55);
+  color: #FCE2CE;
+}
+:root[data-theme="neo-roma"] .segmented {
+  background: #0A0B0E;
+  border: 0;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.08);
+  padding: 4px;
+}
+:root[data-theme="neo-roma"] .segmented button {
+  --control-bg: transparent;
+  --control-line: transparent;
+  color: var(--color-muted);
+}
+:root[data-theme="neo-roma"] .segmented button.active {
+  --control-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.04) 100%);
+  --control-line: rgba(255, 255, 255, 0.16);
+  color: var(--color-text);
+}
+:root[data-theme="neo-roma"] .menu,
+:root[data-theme="neo-roma"] .inbox-menu {
+  background: var(--glass-slab-hi);
+  border: 0;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.13), 0 22px 50px rgba(0, 0, 0, 0.85);
+  color: var(--color-text);
+}
+:root[data-theme="neo-roma"] .menu button:hover::before,
+:root[data-theme="neo-roma"] .menu button.active::before {
+  background: rgba(255, 255, 255, 0.08);
+}
+:root[data-theme="neo-roma"] .board-list[data-more-left="true"]::before { box-shadow: 8px 0 9px 4px #101114; }
+:root[data-theme="neo-roma"] .board-list[data-more-right="true"]::after { box-shadow: -8px 0 9px 4px #101114; }
+
+/* Crisp typography hierarchy */
+:root[data-theme="neo-roma"] .section-label {
+  color: var(--color-muted);
+  border-bottom: 0;
+}
+:root[data-theme="neo-roma"] .section-label::after { display: none; }
+:root[data-theme="neo-roma"] .eyebrow { color: var(--color-ember); opacity: 0.88; }
+:root[data-theme="neo-roma"] .lede,
+:root[data-theme="neo-roma"] .dialog-copy,
+:root[data-theme="neo-roma"] .tile-description,
+:root[data-theme="neo-roma"] footer { color: var(--color-muted); }
+:root[data-theme="neo-roma"] .updater-outcome { color: var(--color-text); }
+:root[data-theme="neo-roma"] .ops-metric strong { color: var(--color-text); }
+
+/* Desk sub-navigation: calm chamfered ghost items */
+:root[data-theme="neo-roma"] .desk-subnav .button.secondary {
+  --control-bg: transparent;
+  --control-line: transparent;
+  color: var(--color-muted);
+  font-weight: 500;
+}
+:root[data-theme="neo-roma"] .desk-subnav .button.secondary:hover {
+  --control-bg: rgba(255, 255, 255, 0.05);
+  --control-line: transparent;
+  color: var(--color-text);
+}
+:root[data-theme="neo-roma"] .desk-subnav .button.secondary.active {
+  --control-bg: linear-gradient(90deg, rgba(var(--p1r), 0.16) 0%, rgba(255, 255, 255, 0.03) 100%);
+  --control-line: rgba(var(--p1r), 0.45);
+  color: var(--color-text);
+  font-weight: 560;
+}
+:root[data-theme="neo-roma"] .desk-subnav .button.secondary.active .ui-ic {
+  color: var(--color-ember);
+}
+
+/* ============================================================================
+   COMPOSITIONAL ANTI-SLOP LAYER (claude-design + emil-design-eng)
+   Kill marketing chrome, compress headers, promote real work to 80% of viewport
+   ============================================================================ */
+:root[data-theme="neo-roma"] button {
+  transition: transform 100ms cubic-bezier(0.23, 1, 0.32, 1), background 140ms ease, color 140ms ease;
+}
+:root[data-theme="neo-roma"] button:active {
+  transform: scale(0.98);
+}
+:root[data-theme="neo-roma"] #commandPaletteDialog {
+  transition: none !important;
+  animation: none !important;
+}
+
+@media (min-width: 961px) {
+  /* Workspaces: compact desktop toolbar + 82% canvas for actual grid */
+  :root[data-theme="neo-roma"] .shell {
+    padding: 18px 28px 28px;
+  }
+  :root[data-theme="neo-roma"] .welcome {
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  :root[data-theme="neo-roma"] .welcome .eyebrow,
+  :root[data-theme="neo-roma"] .welcome .lede {
+    display: none;
+  }
+  :root[data-theme="neo-roma"] .welcome h1 {
+    font-size: 20px;
+    font-weight: 560;
+    letter-spacing: -0.025em;
+  }
+  :root[data-theme="neo-roma"] .workspace-card {
+    padding: 6px 12px;
+    margin-bottom: 0;
+  }
+  :root[data-theme="neo-roma"] .workspace-card .section-label {
+    margin-bottom: 0;
+    min-height: 0;
+  }
+  :root[data-theme="neo-roma"] .workspace-card .section-label > span {
+    display: none;
+  }
+  :root[data-theme="neo-roma"] .dashboard-head {
+    align-items: center;
+    margin: 14px 0 10px;
+  }
+  :root[data-theme="neo-roma"] .dashboard-head .eyebrow {
+    display: none;
+  }
+  :root[data-theme="neo-roma"] .dashboard-head h2 {
+    font-size: 16px;
+    font-weight: 560;
+  }
+  :root[data-theme="neo-roma"] .grid-shell {
+    min-height: calc(100vh - 230px);
+    padding: 14px;
+  }
+
+  /* Operations: Linear Monitor archetype — 1 compact KPI row + dominant Kanban/Crew */
+  :root[data-theme="neo-roma"] .operations-shell {
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 2.2fr);
+    gap: 12px;
+    align-items: stretch;
+  }
+  :root[data-theme="neo-roma"] .ops-welcome,
+  :root[data-theme="neo-roma"] .ops-main-grid {
+    grid-column: 1 / -1;
+  }
+  :root[data-theme="neo-roma"] .ops-waiting-bar {
+    grid-column: 1;
+    padding: 12px 14px;
+    align-content: center;
+  }
+  :root[data-theme="neo-roma"] .ops-spend-bar {
+    grid-column: 2;
+    padding: 12px 14px;
+  }
+  :root[data-theme="neo-roma"] .ops-work-panel,
+  :root[data-theme="neo-roma"] .ops-crew-panel {
+    min-height: calc(100vh - 280px);
+    align-content: start;
+  }
+  :root[data-theme="neo-roma"] .ops-lane {
+    min-height: calc(100vh - 360px);
+    align-content: start;
+  }
+
+  /* Chat: borderless header controls + tighter crew rows + calm empty typography */
+  :root[data-theme="neo-roma"] .chat-header {
+    padding: 8px 24px;
+  }
+  :root[data-theme="neo-roma"] .chat-header .eyebrow {
+    margin: 0 0 2px;
+    font-size: 10px;
+  }
+  :root[data-theme="neo-roma"] .chat-inline-field select {
+    background: transparent;
+    box-shadow: none;
+    color: var(--color-text);
+    padding: 0 6px;
+    height: 28px;
+    min-height: 28px;
+    font-size: 12px;
+  }
+  :root[data-theme="neo-roma"] .chat-inline-field select:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  :root[data-theme="neo-roma"] .chat-empty {
+    min-height: 52vh;
+  }
+  :root[data-theme="neo-roma"] .chat-empty-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+  :root[data-theme="neo-roma"] .crew-avatar {
+    width: 24px;
+    height: 24px;
+    font-size: 10px;
+  }
+  :root[data-theme="neo-roma"] .crew-card .crew-chip {
+    min-height: 32px;
+    padding: 2px 0;
+  }
+  :root[data-theme="neo-roma"] .crew-actions .mini-btn {
+    min-height: 28px;
+    font-size: 10px;
+  }
+
+  /* Desk: move module status strip to bottom like VS Code / Zed status bar */
+  :root[data-theme="neo-roma"] #deskModulesStrip {
+    order: 10;
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--glass-line);
+    opacity: 0.62;
+  }
+  :root[data-theme="neo-roma"] #deskModulesStrip:hover {
+    opacity: 1;
+  }
+}
+
+/* better-ui polish: overscroll containment, tap-highlight hygiene, optical icon alignment */
+:root[data-theme="neo-roma"] button,
+:root[data-theme="neo-roma"] a {
+  -webkit-tap-highlight-color: transparent;
+}
+:root[data-theme="neo-roma"] .shell-nav,
+:root[data-theme="neo-roma"] .chat-sidebar,
+:root[data-theme="neo-roma"] .chat-messages,
+:root[data-theme="neo-roma"] .menu,
+:root[data-theme="neo-roma"] .inbox-menu,
+:root[data-theme="neo-roma"] .cmd-palette-list,
+:root[data-theme="neo-roma"] dialog {
+  overscroll-behavior: contain;
+}
+:root[data-theme="neo-roma"] .nav-tab,
+:root[data-theme="neo-roma"] .desk-subnav .button {
+  padding-left: 10px;
+  padding-right: 12px;
+}
+
+/* Reduced / off motion discipline */
+:root[data-theme="neo-roma"][data-motion="off"] *,
+:root[data-theme="neo-roma"][data-motion="reduced"] * {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="neo-roma"] .tile:hover,
+  :root[data-theme="neo-roma"] .chat-starter-chip:hover {
+    transform: none;
+  }
+}
+
+/* Mobile: one scrolling row per header band, readable bottom-nav labels */
+@media (max-width: 760px) {
+  :root[data-theme="neo-roma"] .topbar { gap: 4px; padding-top: 8px; padding-bottom: 8px; height: auto; }
+  :root[data-theme="neo-roma"] .shell-nav,
+  :root[data-theme="neo-roma"] .topbar-right {
+    display: flex;
+    flex-wrap: nowrap;
+    flex: 1 0 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  :root[data-theme="neo-roma"] .shell-nav > *,
+  :root[data-theme="neo-roma"] .topbar-right > * { flex: none; }
+  :root[data-theme="neo-roma"] .mobile-nav-label { font-size: 10px; letter-spacing: 0; }
+}
+
+/* Operator cockpit (>=1200px): spend as a status strip, then crew | missions | waiting columns.
+   Layout only: .ops-main-grid dissolves so its two panels join the page grid; data and markup unchanged. */
+@media (min-width: 1200px) {
+  :root[data-theme="neo-roma"] .operations-shell {
+    grid-template-columns: minmax(240px, 0.9fr) minmax(0, 2.3fr) minmax(260px, 1fr);
+    grid-template-areas: "head head head" "err err err" "spend spend spend" "crew work wait";
+    align-items: stretch;
+  }
+  :root[data-theme="neo-roma"] .operations-shell > .ops-welcome { grid-area: head; }
+  :root[data-theme="neo-roma"] .operations-shell > #opsErrorBanner { grid-area: err; }
+  :root[data-theme="neo-roma"] .operations-shell > .ops-spend-bar { grid-area: spend; }
+  :root[data-theme="neo-roma"] .operations-shell > .ops-waiting-bar {
+    grid-area: wait;
+    align-content: start;
+    min-height: calc(100vh - 300px);
+  }
+  :root[data-theme="neo-roma"] .operations-shell > .ops-main-grid { display: contents; }
+  :root[data-theme="neo-roma"] .ops-main-grid > .ops-work-panel { grid-area: work; min-height: calc(100vh - 300px); }
+  :root[data-theme="neo-roma"] .ops-main-grid > .ops-crew-panel { grid-area: crew; min-height: calc(100vh - 300px); }
+  :root[data-theme="neo-roma"] .ops-lane { min-height: calc(100vh - 380px); }
+}
+
+/* Appearance panel: glass segments and palette-lit selection */
+:root[data-theme="neo-roma"] .appearance-dialog { width: min(540px, calc(100vw - 24px)); padding: 22px 24px 18px; }
+:root[data-theme="neo-roma"] .appearance-row { border-top-color: var(--glass-line); }
+:root[data-theme="neo-roma"] .appearance-seg button {
+  background: linear-gradient(180deg, #1B181C 0%, #121014 100%);
+  border-color: rgba(242, 236, 228, 0.10);
+  transition: background var(--motion-duration, 140ms) var(--ease-ui), box-shadow var(--motion-duration, 140ms) var(--ease-ui);
+}
+:root[data-theme="neo-roma"] .appearance-seg button:hover { color: var(--color-text); border-color: rgba(242, 236, 228, 0.22); }
+:root[data-theme="neo-roma"] .appearance-seg button[aria-pressed="true"] {
+  color: var(--color-text);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, transparent 45%), linear-gradient(135deg, rgba(var(--p1r), 0.30) 0%, rgba(var(--p1r), 0.08) 60%, rgba(var(--p2r), 0.18) 100%), #141115;
+  border-color: rgba(var(--p1r), 0.85);
+  box-shadow: inset 0 0 0 1px rgba(var(--p1r), 0.55), 0 0 18px rgba(var(--p1r), 0.22);
+}
+:root[data-theme="neo-roma"] .appearance-sw[aria-pressed="true"] .appearance-chip {
+  box-shadow: inset 0 0 0 2px #FFFFFF, 0 0 22px rgba(var(--p1r), 0.45);
+}
+:root[data-theme="neo-roma"] .appearance-swatch { box-shadow: 0 0 10px rgba(var(--p1r), 0.6); }
+
+/* Cockpit: crew status reads at a glance (rail + lit pill), work cards get a palette rim on hover */
+:root[data-theme="neo-roma"] .ops-crew-card { position: relative; padding-left: 14px; }
+:root[data-theme="neo-roma"] .ops-crew-card::before {
+  content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px;
+  background: rgba(242, 236, 228, 0.14);
+}
+:root[data-theme="neo-roma"] .ops-crew-card[data-crew-status="working"]::before {
+  background: rgb(var(--p1r)); box-shadow: 0 0 10px rgba(var(--p1r), 0.8);
+  animation: neo-crew-pulse 1.6s ease-in-out infinite;
+}
+:root[data-theme="neo-roma"] .ops-crew-card[data-crew-status="waiting"]::before {
+  background: rgb(var(--p2r)); box-shadow: 0 0 10px rgba(var(--p2r), 0.7);
+}
+:root[data-theme="neo-roma"] .ops-crew-card[data-crew-status="disabled"] { opacity: 0.55; }
+:root[data-theme="neo-roma"] .ops-status-working {
+  color: rgb(var(--p1r)); border-color: rgba(var(--p1r), 0.6);
+  background: rgba(var(--p1r), 0.10); box-shadow: 0 0 12px rgba(var(--p1r), 0.25);
+}
+:root[data-theme="neo-roma"] .ops-status-waiting {
+  color: rgb(var(--p2r)); border-color: rgba(var(--p2r), 0.6); background: rgba(var(--p2r), 0.10);
+}
+:root[data-theme="neo-roma"] .ops-progress-fill:not(.ops-alert-warning):not(.ops-alert-exceeded) {
+  background: linear-gradient(90deg, rgb(var(--p1r)), rgb(var(--p2r)));
+  box-shadow: 0 0 10px rgba(var(--p1r), 0.45);
+}
+:root[data-theme="neo-roma"] .ops-work-card {
+  transition: box-shadow var(--motion-duration, 140ms) var(--ease-ui), transform var(--motion-duration, 140ms) var(--ease-ui);
+}
+:root[data-theme="neo-roma"] .ops-work-card:hover {
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.10), inset 0 0 0 1px rgba(var(--p1r), 0.45), 0 0 18px rgba(var(--p1r), 0.14);
+}
+@keyframes neo-crew-pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="neo-roma"] .ops-crew-card[data-crew-status="working"]::before { animation: none; }
+}

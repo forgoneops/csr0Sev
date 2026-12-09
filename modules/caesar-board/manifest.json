@@ -1,0 +1,13 @@
+{
+  "id": "caesar-board",
+  "name": "Caesar Board",
+  "version": "0.1.0",
+  "required": false,
+  "entry": "src/index.ts",
+  "grants": ["ui:panel", "ui:livebar", "storage:scoped"],
+  "sha256": "8e137e386f56a5f6736677ba9d91423231967f5e8fb167dcb3304ef6fc55861c",
+  "description": {
+    "en": "Owner tasks, agent runs with shared Stop, sticky notes, reminders, whiteboard, and orders.",
+    "pl": "Zadania właściciela, uruchomienia agentów ze wspólnym Stop, karteczki, przypomnienia, tablica i zlecenia."
+  }
+}

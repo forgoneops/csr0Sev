@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0d0e12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Caesar · Workspaces</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/workspace.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+  <script type="module" src="/src/client.js"></script>
+  <script type="module" src="/src/chat-ui.js"></script>
+  <script type="module" src="/src/tabularium.js"></script>
+  <script type="module" src="/src/updater-ui.js"></script>
+  <script type="module" src="/src/slice6-ui.js"></script>
+  <script type="module" src="/src/theme-ui.js"></script>
+  <script type="module" src="/src/command-palette.js"></script>
+  <script type="module" src="/src/operator-ui.js"></script>
+  <script type="module" src="/src/operations-ui.js"></script>
+  <script type="module" src="/src/chibi-caesar.js"></script>
+  <script type="module" src="/src/mobile-pwa.js"></script>
+  <link rel="stylesheet" href="/src/tabularium.css">
+  <link rel="stylesheet" href="/src/updater.css">
+  <link rel="stylesheet" href="/src/slice6.css">
+  <link id="themeStylesheet" rel="stylesheet" href="/themes/neo-roma/theme.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" data-i-aria="home"><span class="brand-mark" aria-hidden="true"><img class="brand-emblem" src="/icons/caesar-emblem.svg" alt="" width="34" height="34"></span><span>CAESAR</span></a>
+    <button type="button" class="sidebar-cmd-trigger" id="sidebarCmdTrigger" aria-label="Open command palette"><span class="sidebar-cmd-left"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Search…</span></span><kbd class="kbd-cap">Ctrl K</kbd></button>
+    <nav class="shell-nav" aria-label="Primary">
+      <button type="button" class="nav-tab active" id="navWorkspaces"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Workspaces</span></button>
+      <button type="button" class="nav-tab" id="navChat"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat &amp; Agents</span></button>
+      <button type="button" class="nav-tab" id="navOperations"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Operations</span></button>
+      <button type="button" class="nav-tab" id="navDesk"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>Desk</span></button>
+      <button type="button" class="nav-tab" id="navBrain"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Brain</span></button>
+      <button type="button" class="nav-tab" id="navApprovals"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg><span id="navApprovalsLabel">Approvals</span><span class="nav-badge hidden" id="approvalsBadge">0</span></button>
+      <button type="button" class="nav-tab" id="navUpdater"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Updates</span></button>
+    </nav>
+    <div class="topbar-right"><button type="button" class="inbox-toggle" id="inboxToggle" aria-expanded="false" aria-haspopup="menu"><span class="inbox-toggle-inner"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="inboxToggleLabel">Waiting</span></span><span class="nav-badge hidden" id="inboxCountBadge">0</span></button><button type="button" class="motion-toggle" id="motionMode">Motion: Full</button><span class="local-mark"><i></i><span data-i="local">Local workspace</span></span><button class="language" id="language" data-i-aria="switchLanguage">PL</button></div>
+  </header>
+  <main class="shell">
+    <section class="welcome">
+      <div><p class="eyebrow" data-i="eyebrow">YOUR SPACE, IN ORDER</p><h1 data-i="heading">Workspace</h1><p class="lede" data-i="lede">Choose a workspace and shape a dashboard that works for you.</p></div>
+      <button class="button primary" id="newBoard" disabled><span class="icon" aria-hidden="true" data-icon="add"></span><span data-i="create">New workspace</span></button>
+    </section>
+    <section class="workspace-card">
+      <div class="section-label"><span data-i="workspaces">WORKSPACES</span><button class="icon-button" id="manage" disabled data-i-aria="workspaceOptions" aria-expanded="false"><span class="icon" data-icon="more" aria-hidden="true"></span></button></div>
+      <div class="board-strip">
+        <button class="strip-arrow" id="prevBoards" data-i-aria="scrollEarlier">‹</button>
+        <div class="board-list" id="boardList" role="tablist" data-i-aria="workspaces"></div>
+        <button class="strip-arrow" id="nextBoards" data-i-aria="scrollLater">›</button>
+      </div>
+      <p id="boardLimit" class="board-limit hidden" role="status" aria-live="polite" data-i="limitReached"></p>
+      <div class="menu hidden" id="workspaceMenu">
+        <div id="workspaceOptionsList"></div>
+        <div class="menu-actions">
+        <button data-action="create"><span class="icon" data-icon="add" aria-hidden="true"></span><span data-i="menuCreate">Create workspace</span></button>
+        <button data-action="rename"><span class="icon" data-icon="rename" aria-hidden="true"></span><span data-i="menuRename">Rename workspace</span></button>
+        <button data-action="delete"><span class="icon" data-icon="delete" aria-hidden="true"></span><span data-i="menuDelete">Delete workspace</span></button>
+        </div>
+      </div>
+    </section>
+    <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
+    <div id="recovery" class="recovery hidden"></div>
+    <div id="setupBanner" class="setup-banner hidden" role="region" aria-label="First-run setup">
+      <span id="setupBannerText">Finish first-run setup to connect an agent and check this machine.</span>
+      <div class="setup-banner-actions">
+        <button type="button" class="button primary" id="openSetup">Continue setup</button>
+        <button type="button" class="button secondary" id="dismissSetup">Later</button>
+      </div>
+    </div>
+    <section id="setupWizard" class="setup-wizard hidden" aria-labelledby="setupTitle">
+      <div class="setup-head">
+        <div>
+          <p class="eyebrow" id="setupStepBadge">SETUP · STEP 1 / 6</p>
+          <h2 id="setupTitle">Welcome to Caesar</h2>
+        </div>
+        <button type="button" class="icon-button" id="closeSetup" data-i-aria="close"><span class="icon" data-icon="close" aria-hidden="true"></span></button>
+      </div>
+      <div id="setupError" class="inline-error" role="status" aria-live="polite"></div>
+      <div id="setupBody" class="setup-body"></div>
+      <div id="setupDoctor" class="setup-doctor hidden"></div>
+      <div id="setupActions" class="setup-actions"></div>
+    </section>
+    <section class="dashboard-head">
+      <div><p class="eyebrow" id="boardPosition">WORKSPACE 01</p><h2 id="boardTitle">Main</h2></div>
+      <div class="dashboard-actions">
+        <button class="button secondary" id="reset" disabled><span class="icon" data-icon="reset" aria-hidden="true"></span><span data-i="reset">Reset layout</span></button>
+        <button class="button primary" id="edit" disabled><span class="icon" data-icon="edit" aria-hidden="true"></span><span data-i="edit">Edit layout</span></button>
+        <button class="button primary hidden" id="done"><span class="icon" data-icon="done" aria-hidden="true"></span><span data-i="done">Done</span></button>
+      </div>
+    </section>
+    <section class="device-row hidden" id="deviceRow" data-i-aria="previewDevice">
+      <span data-i="preview">Preview</span>
+      <div class="segmented" id="devices">
+        <button data-device="desktop" aria-label="Desktop preview"><span class="icon" data-icon="desktop"></span><span data-i="desktop">Desktop</span></button>
+        <button data-device="tablet" aria-label="Tablet preview"><span class="icon" data-icon="tablet"></span><span data-i="tablet">Tablet</span></button>
+        <button data-device="phone" aria-label="Phone preview"><span class="icon" data-icon="phone"></span><span data-i="phone">Phone</span></button>
+      </div>
+      <button class="button secondary" id="add" disabled><span class="icon" data-icon="add"></span><span data-i="add">Add</span></button>
+    </section>
+    <nav class="board-pager hidden" id="boardPager"><button class="button secondary" id="boardPrev">‹</button><span id="pageCount"></span><button class="button secondary" id="boardNext">›</button></nav>
+    <section class="grid-shell">
+      <div id="dashboard" class="dashboard-grid" aria-live="polite"></div>
+      <div id="empty" class="empty hidden"><div class="empty-mark" aria-hidden="true">＋</div><h3 id="emptyTitle" data-i="emptyTitle">A clear space to begin</h3><p id="emptyCopy" data-i="emptyCopy">Add a widget to make this workspace your own.</p><button class="button primary" id="emptyAdd" disabled data-i="addFirst">Add your first widget</button></div>
+      <button class="button secondary hidden" id="reveal" data-i="showMore">Show more widgets</button>
+    </section>
+    <footer><span data-i="footer">A simple place to bring your work together.</span><span class="version" id="savedVersion">—</span></footer>
+  </main>
+  <section class="shell chat-shell hidden" id="chatView" aria-label="Chat and agents">
+    <div class="chat-layout">
+      <aside class="chat-sidebar">
+        <div class="chat-panel">
+          <div class="section-label"><span>CONVERSATIONS</span><button type="button" class="mini-btn" id="newChatSession">+ New chat</button></div>
+          <div class="session-list" id="chatSessionList"></div>
+        </div>
+        <div class="chat-panel">
+          <div class="section-label"><span id="crewHeading">CREW &amp; CONNECTORS</span><div class="section-label-actions"><button type="button" class="mini-btn" id="addConnectorBtn">+ Add</button><button type="button" class="mini-btn" id="probeConnectors">Refresh</button></div></div>
+          <div class="secrets-status hidden" id="secretsStatusBanner" role="status" aria-live="polite"></div>
+          <div class="crew-strip" id="crewStrip"></div>
+        </div>
+        <div class="chat-panel">
+          <input class="text-input chat-model-search" id="chatModelSearch" type="search" placeholder="Search models or providers…">
+          <div class="model-picker" id="chatModelPicker"></div>
+        </div>
+      </aside>
+      <div class="chat-stage">
+        <div class="chat-header">
+          <div>
+            <p class="eyebrow" id="chatRouteReason">Primary engine</p>
+            <div class="chat-meta-row">
+              <label class="chat-inline-field"><span>Room</span><select id="chatRoomSelect"><option value="lair">Lair</option><option value="audience">Audience</option></select></label>
+              <label class="chat-inline-field"><span>Effort</span><select id="chatEffortSelect"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+              <label class="chat-inline-field"><span id="chatSurfaceLabel">Surface</span><select id="chatSurfaceSelect"><option value="auto" selected>Auto</option><option value="editorial">Editorial</option><option value="builder">Builder</option><option value="stream">Stream</option></select></label>
+              <span class="budget-pill" id="chatBudgetBar">Budget: 8000 / 8000</span>
+            </div>
+          </div>
+        </div>
+        <div class="notice hidden" id="chatErrorBanner" role="status" aria-live="polite"></div>
+        <div class="budget-banner hidden" id="chatBudgetBanner">
+          <span>Token budget reached. Choose how to proceed:</span>
+          <div class="budget-actions">
+            <button type="button" class="button primary" id="budgetKeepGoing">Keep going</button>
+            <button type="button" class="button secondary" id="budgetCompact">Compact</button>
+            <button type="button" class="button secondary" id="budgetNewSession">New session</button>
+          </div>
+        </div>
+        <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+        <div class="chat-queue hidden" id="chatQueueBar"></div>
+        <div class="chat-composer">
+          <div class="att-chips hidden" id="chatAttachmentsPreview"></div>
+          <div class="command-palette hidden" id="chatCommandPalette">
+            <button type="button" data-cmd="/new">/new</button>
+            <button type="button" data-cmd="/fork">/fork</button>
+            <button type="button" data-cmd="/compact">/compact</button>
+            <button type="button" data-cmd="/stop">/stop</button>
+            <button type="button" data-cmd="/approvals">/approvals</button>
+          </div>
+          <textarea class="chat-input" id="chatInput" rows="2" placeholder="Message Caesar or type / for commands, @ for crew…"></textarea>
+          <div class="composer-bar">
+            <div class="composer-left">
+              <label class="button secondary file-trigger"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg><span>Attach</span><input type="file" id="chatFileInput" class="hidden" multiple></label>
+              <button type="button" class="button secondary" id="chatCommandBtn"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>Commands</span></button>
+            </div>
+            <div class="composer-right">
+              <button type="button" class="button secondary hidden" id="chatStop">Stop</button>
+              <button type="button" class="button primary" id="chatSend"><span>Send</span><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="shell approvals-shell hidden" id="approvalsView" aria-label="Approval inbox">
+    <div class="welcome">
+      <div><p class="eyebrow">OUTWARD GATE</p><h1>Approvals</h1><p class="lede">Only you can approve, edit, send back, or reject agent actions.</p></div>
+    </div>
+    <div class="approvals-grid">
+      <div class="chat-panel">
+        <div class="section-label"><span>APPROVAL INBOX</span></div>
+        <div id="approvalsList" class="approvals-list"></div>
+      </div>
+      <div class="chat-panel">
+        <div class="section-label"><span>ALLOW-ALWAYS RULES</span></div>
+        <div id="approvalRulesList" class="rules-list"></div>
+      </div>
+    </div>
+    <div class="chat-panel egress-panel" id="egressPanel">
+      <div class="section-label"><span id="egressHeading">EGRESS POLICY (OUTBOUND HOSTS)</span><button type="button" class="mini-btn" id="refreshEgress">Refresh</button></div>
+      <p class="dialog-copy" id="egressSub">Outbound connector calls stay denied until you explicitly allow each exact host and trigger.</p>
+      <div id="egressPolicyList" class="rules-list"></div>
+    </div>
+  </section>
+  <section class="shell approvals-shell hidden" id="brainView" aria-label="Brain">
+    <div class="welcome">
+      <div><p class="eyebrow">TABULARIUM</p><h1>Brain</h1><p class="lede">One memory for every agent. Your notes stay yours; agents read and propose, or write signed notes where you allow it.</p></div>
+      <div id="tabNeeds" class="tab-count"></div>
+    </div>
+    <div id="tabError" class="notice hidden" role="status" aria-live="polite"></div>
+    <div class="tab-grid">
+      <div class="tab-panel"><div class="section-label"><span>PROPOSALS</span></div><div id="tabProposals"></div></div>
+      <div class="tab-panel">
+        <div class="section-label"><span id="tabGrantTitle">GRANT A TIMED EDIT</span></div>
+        <div id="tabGrants"></div>
+        <form id="tabGrantForm" class="tab-form">
+          <label>Agent<input id="tabGrantAgent" required></label>
+          <label>Note<input id="tabGrantNote" placeholder="notes/example.md" required></label>
+          <label>Minutes<input id="tabGrantMinutes" type="number" min="1" max="1440" value="60"></label>
+          <button class="button secondary" id="tabGrantSubmit" type="submit">Grant</button>
+        </form>
+      </div>
+      <div class="tab-panel"><div class="section-label"><span>MEMORY MAP</span></div><div id="tabMap"></div></div>
+      <div class="tab-panel"><div class="section-label"><span>INBOX</span></div><div id="tabInbox"></div></div>
+      <div class="tab-panel"><div class="section-label"><span id="tabSyncTitle">SYNC</span><button class="mini-btn" id="tabRunSync" type="button">Sync now</button></div><div id="tabSync"></div></div>
+    </div>
+  </section>
+  <section class="shell updater-shell hidden" id="updaterView" aria-label="Updates">
+    <div class="welcome updater-welcome">
+      <div><p class="eyebrow" data-updater="eyebrow">SYSTEM CARE</p><h1 data-updater="title">Updates</h1><p class="lede" data-updater="lede">Build status, backup preview and recovery history.</p></div>
+      <button type="button" class="button secondary" id="updaterRefresh" data-updater="refresh">Refresh</button>
+    </div>
+    <p class="notice hidden" id="updaterError" role="status" aria-live="polite"></p>
+    <div class="updater-grid">
+      <article class="updater-card" aria-labelledby="updaterBuildTitle">
+        <p class="eyebrow" data-updater="buildLabel">CURRENT BUILD</p><h2 id="updaterBuildTitle">—</h2>
+        <dl class="updater-facts"><div><dt data-updater="buildId">Build</dt><dd id="updaterBuildId">—</dd></div><div><dt data-updater="channel">Channel</dt><dd id="updaterChannel">—</dd></div><div><dt data-updater="status">Status</dt><dd id="updaterStatus">—</dd></div><div><dt data-updater="updatedAt">Updated</dt><dd id="updaterUpdatedAt">—</dd></div></dl>
+      </article>
+      <article class="updater-card" aria-labelledby="updaterReceiptTitle">
+        <p class="eyebrow" data-updater="latestReceipt">LATEST RECEIPT</p><h2 id="updaterReceiptTitle">—</h2>
+        <p id="updaterReceiptOutcome" class="updater-outcome">—</p><p id="updaterReceiptReason" class="dialog-copy"></p>
+        <button type="button" class="button secondary hidden" id="updaterBackupPreview" data-updater="backupPreview">Preview backup</button>
+        <div id="updaterBackupDetails" class="updater-backup hidden"></div>
+      </article>
+      <article class="updater-card updater-recovery" aria-labelledby="updaterRecoveryTitle">
+        <p class="eyebrow" data-updater="recoveryLabel">RECOVERY</p><h2 id="updaterRecoveryTitle" data-updater="recoveryTitle">Interrupted update</h2>
+        <p id="updaterRecoveryOutcome" class="dialog-copy">No recovery action has been reported.</p>
+        <button type="button" class="button primary hidden" id="updaterRecover" data-updater="recover">Recover interrupted update</button>
+      </article>
+    </div>
+  </section>
+  <section class="shell desk-shell hidden" id="deskView" aria-label="Board, Crew, Terminal, Widgets, Marketplace, and Devices">
+    <div id="deskModulesStrip" class="desk-bar"></div>
+    <div class="desk-subnav">
+      <button type="button" class="button secondary active" id="deskTabBoard"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="5" height="18"/><rect x="10" y="3" width="5" height="12"/><rect x="17" y="3" width="4" height="15"/></svg><span>Board</span></button>
+      <button type="button" class="button secondary" id="deskTabCrew"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Crew</span></button>
+      <button type="button" class="button secondary" id="deskTabTerminal"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>Terminal</span></button>
+      <button type="button" class="button secondary" id="deskTabWidgets"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Widgets</span></button>
+      <button type="button" class="button secondary" id="deskTabMarketplace"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg><span>Marketplace</span></button>
+      <button type="button" class="button secondary" id="deskTabDevices"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="3" width="20" height="14"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Devices</span></button>
+      <button type="button" class="button secondary" id="deskTabBusiness"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="7" width="20" height="14"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><span>Business</span></button>
+      <button type="button" class="button secondary" id="deskTabMissions"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Missions</span></button>
+      <button type="button" class="button secondary" id="deskTabDesktop"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="3" width="20" height="14"/><polyline points="8 21 12 17 16 21"/></svg><span>Desktop</span></button>
+      <button type="button" class="button secondary" id="deskTabEngines"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg><span>Engines</span></button>
+      <button type="button" class="button secondary" id="deskTabVoice"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg><span>Voice</span></button>
+      <button type="button" class="button secondary" id="deskTabMedia"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Media</span></button>
+      <button type="button" class="button secondary" id="deskTabIntegrations"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="18"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Mail &amp; Cal</span></button>
+      <button type="button" class="button secondary" id="deskTabVault"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span>Skill Vault</span></button>
+      <button type="button" class="button secondary" id="deskTabJobs"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Automations</span></button>
+      <button type="button" class="button secondary" id="deskTabMcp"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="10.5" y1="7.5" x2="6.5" y2="16.5"/><line x1="13.5" y1="7.5" x2="17.5" y2="16.5"/></svg><span>MCP Servers</span></button>
+      <button type="button" class="button secondary" id="deskTabDiff"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Diff Review</span></button>
+    </div>
+    <div id="deskBoardPane" class="chat-panel">
+      <div class="desk-bar">
+        <input class="text-input" id="deskTaskInput" placeholder="New owner task…">
+        <button type="button" class="button primary" id="deskAddTask">Add task</button>
+      </div>
+      <div id="deskBoardContent" class="desk-grid"></div>
+    </div>
+    <div id="deskCrewPane" class="chat-panel hidden">
+      <div class="desk-bar">
+        <input class="text-input" id="deskCrewName" placeholder="Agent name…">
+        <select id="deskCrewRole" class="text-input"><option value="operator">Operator</option><option value="builder">Builder</option><option value="reviewer">Reviewer</option><option value="researcher">Researcher</option></select>
+        <button type="button" class="button primary" id="deskHireBtn">Hire agent</button>
+      </div>
+      <div id="deskCrewContent" class="rules-list"></div>
+    </div>
+    <div id="deskTerminalPane" class="chat-panel hidden">
+      <div class="desk-bar">
+        <div class="segmented" aria-label="Terminal placement">
+          <button type="button" class="active" data-term-placement="pane">Pane</button>
+          <button type="button" data-term-placement="side_dock">Side dock</button>
+          <button type="button" data-term-placement="tab">Tab</button>
+        </div>
+        <div class="segmented" aria-label="Terminal split">
+          <button type="button" class="active" data-term-split="1">1</button>
+          <button type="button" data-term-split="2">2</button>
+          <button type="button" data-term-split="3">3</button>
+          <button type="button" data-term-split="4">4</button>
+        </div>
+        <button type="button" class="button secondary" id="termExitSplit">Exit split (Esc)</button>
+      </div>
+      <div id="deskTerminalStage" class="term-stage term-placement-pane term-split-1"></div>
+      <div class="desk-bar">
+        <input class="text-input" id="termCmdInput" placeholder="Owner command…">
+        <button type="button" class="button primary" id="termSendBtn">Run</button>
+      </div>
+    </div>
+    <div id="deskWidgetsPane" class="chat-panel hidden">
+      <div id="deskWidgetsContent" class="desk-grid"></div>
+    </div>
+    <div id="deskMarketplacePane" class="chat-panel hidden">
+      <div class="desk-bar">
+        <input class="text-input" id="deskMarketSearch" type="search" placeholder="Search modules…">
+      </div>
+      <div id="deskMarketplaceContent" class="rules-list"></div>
+    </div>
+    <div id="deskDevicesPane" class="chat-panel hidden">
+      <div class="desk-bar">
+        <button type="button" class="button primary" id="deskPairDevice">Pair device</button>
+        <span id="deskPairingCode" class="dialog-copy"></span>
+      </div>
+      <div id="deskDevicesContent" class="rules-list"></div>
+    </div>
+    <div id="deskBusinessPane" class="chat-panel hidden">
+      <div class="desk-bar">
+        <button type="button" class="button primary" id="deskOmarchyInstall">Install Omarchy bridge</button>
+        <button type="button" class="button secondary" id="deskOmarchyRemove">Remove bridge</button>
+        <span id="deskOmarchyStatus" class="dialog-copy"></span>
+      </div>
+      <div class="desk-bar">
+        <input class="text-input" id="deskSkillCat" placeholder="Skill category…">
+        <input class="text-input" id="deskSkillSlug" placeholder="Skill slug…">
+        <input class="text-input" id="deskSkillContent" placeholder="Skill markdown…">
+        <button type="button" class="button primary" id="deskInstallSkill">Install skill</button>
+      </div>
+      <div id="deskBusinessContent" class="desk-grid"></div>
+    </div>
+    <div id="deskMissionsPane" class="chat-panel hidden">
+      <div class="desk-bar">
+        <input class="text-input" id="deskMissionObjective" placeholder="Mission objective…">
+        <button type="button" class="button primary" id="deskCreateMission">Create mission</button>
+      </div>
+      <div id="deskMissionsContent" class="rules-list"></div>
+    </div>
+    <div id="deskDesktopPane" class="chat-panel hidden">
+      <div class="desk-bar">
+        <button type="button" class="button secondary" id="deskMemoryToggle">Toggle capture pause</button>
+        <input class="text-input" id="deskScribeInput" placeholder="Check text with offline Scribe…">
+        <button type="button" class="button primary" id="deskScribeCheck">Check</button>
+      </div>
+      <div id="deskDesktopContent" class="desk-grid"></div>
+    </div>
+    <div id="deskEnginesPane" class="chat-panel hidden">
+      <div id="deskEnginesContent" class="desk-grid"></div>
+    </div>
+    <div id="deskVoicePane" class="chat-panel hidden">
+      <div class="desk-bar">
+        <button type="button" class="button secondary" id="deskVoiceToggle">Enable voice</button>
+        <span id="deskVoiceIndicator" class="dialog-copy"></span>
+      </div>
+      <div id="deskVoiceContent" class="desk-grid"></div>
+    </div>
+    <div id="deskMediaPane" class="chat-panel hidden">
+      <div class="desk-bar">
+        <input class="text-input" id="deskMediaCharName" placeholder="Character name…">
+        <input class="text-input" id="deskMediaCharLook" placeholder="Character look…">
+        <input class="text-input" id="deskMediaScript" placeholder="Story script…">
+        <button type="button" class="button primary" id="deskMediaPreviewBtn">Preview story</button>
+      </div>
+      <div id="deskMediaContent" class="desk-grid"></div>
+    </div>
+    <div id="deskIntegrationsPane" class="chat-panel hidden">
+      <div id="deskIntegrationsContent" class="desk-grid"></div>
+    </div>
+    <div id="deskVaultPane" class="chat-panel hidden">
+      <div class="op-section">
+        <div class="section-label"><span id="vaultRouterHeading">INTENT ROUTER TEST</span></div>
+        <div class="desk-bar">
+          <input class="text-input op-grow" id="vaultRouteIntent" placeholder="Test intent (e.g. verify security audit)…">
+          <input class="text-input op-session-input" id="vaultRouteSession" value="operator-session" placeholder="Session ID">
+          <button type="button" class="button primary" id="vaultRouteBtn">Route intent</button>
+          <button type="button" class="button secondary" id="vaultRouteNewSession">New session</button>
+        </div>
+        <div id="vaultStatus" class="dialog-copy" role="status" aria-live="polite"></div>
+        <div id="vaultRouteOutput" class="op-route-output"></div>
+      </div>
+      <details class="op-details" id="vaultRegisterDetails">
+        <summary class="op-details-summary" id="vaultRegisterSummary">+ Register Skill</summary>
+        <form id="vaultRegisterForm" class="op-form-grid">
+          <input class="text-input" id="vaultSkillId" placeholder="Skill ID (e.g. my-audit)" required>
+          <input class="text-input" id="vaultSkillTitle" placeholder="Title" required>
+          <select class="text-input" id="vaultSkillGroup">
+            <option value="code-build">code-build</option>
+            <option value="security-audit">security-audit</option>
+            <option value="ui-design">ui-design</option>
+            <option value="desktop-os">desktop-os</option>
+            <option value="business">business</option>
+            <option value="research">research</option>
+            <option value="ops-deploy">ops-deploy</option>
+            <option value="general">general</option>
+          </select>
+          <input class="text-input" id="vaultSkillTrigger" placeholder="Trigger phrase" required>
+          <input class="text-input" id="vaultSkillTags" placeholder="Tags (comma-separated)">
+          <select class="text-input" id="vaultSkillRisk">
+            <option value="read">read</option>
+            <option value="write">write</option>
+            <option value="exec">exec</option>
+          </select>
+          <input class="text-input" id="vaultSkillTokens" type="number" min="0" value="200" placeholder="Token cost" required>
+          <textarea class="text-input op-textarea op-span-full" id="vaultSkillBody" rows="2" placeholder="Skill instructions…" required></textarea>
+          <div class="op-span-full"><button type="submit" class="button primary" id="vaultRegisterSubmit">Register skill</button></div>
+        </form>
+      </details>
+      <div class="op-section">
+        <div class="section-label"><span id="vaultGroupsHeading">GROUPED SKILL INDEX</span></div>
+        <div id="vaultGroupsContent" class="desk-grid"></div>
+      </div>
+    </div>
+    <div id="deskJobsPane" class="chat-panel hidden">
+      <div class="op-section">
+        <div class="section-label"><span id="jobsFormHeading">+ NEW AUTOMATION</span></div>
+        <form id="jobCreateForm" class="op-form-grid">
+          <input class="text-input" id="jobName" placeholder="Automation name (e.g. Daily Brief)" required>
+          <input class="text-input" id="jobSchedule" placeholder="Schedule (e.g. daily 08:00)" required>
+          <input class="text-input" id="jobIntervalMs" type="number" min="1000" value="86400000" placeholder="Interval (ms)" required>
+          <input class="text-input" id="jobConnectorId" placeholder="Connector ID (blank = Primary)">
+          <textarea class="text-input op-textarea op-span-full" id="jobPrompt" rows="2" placeholder="Prompt (e.g. Compile daily operator brief…)" required></textarea>
+          <div class="op-span-full"><button type="submit" class="button primary" id="jobCreateSubmit">Add automation</button></div>
+        </form>
+        <div id="jobsStatus" class="dialog-copy" role="status" aria-live="polite"></div>
+      </div>
+      <div class="op-section">
+        <div class="section-label"><span id="jobsListHeading">SCHEDULED AUTOMATIONS</span></div>
+        <div id="jobsListContent" class="op-list"></div>
+      </div>
+      <div class="op-section">
+        <div class="section-label"><span id="jobsRunsHeading">RECENT RUN HISTORY</span></div>
+        <div id="jobsRunsContent" class="op-list"></div>
+      </div>
+    </div>
+    <div id="deskMcpPane" class="chat-panel hidden">
+      <div class="op-section">
+        <div class="section-label"><span id="mcpFormHeading">+ ADD MCP SERVER</span></div>
+        <form id="mcpAddForm" class="op-form-grid">
+          <input class="text-input" id="mcpId" placeholder="Server ID (e.g. docs-mcp)" required>
+          <input class="text-input" id="mcpName" placeholder="Display name" required>
+          <select class="text-input" id="mcpTransport">
+            <option value="http" selected>http</option>
+            <option value="stdio">stdio</option>
+          </select>
+          <div id="mcpUrlWrap"><input class="text-input" id="mcpUrl" type="url" placeholder="https://mcp.example.com/rpc"></div>
+          <div id="mcpCommandWrap" class="hidden"><input class="text-input" id="mcpCommand" placeholder="Command binary (e.g. uvx)"></div>
+          <input class="text-input" id="mcpEnvKeys" placeholder="Env var keys (comma-separated, e.g. API_KEY)">
+          <div class="op-span-full"><button type="submit" class="button primary" id="mcpAddSubmit">Add MCP server</button></div>
+        </form>
+        <div id="mcpStatus" class="dialog-copy" role="status" aria-live="polite"></div>
+      </div>
+      <div class="op-section">
+        <div class="section-label"><span id="mcpListHeading">EXTERNAL MCP SERVERS</span></div>
+        <div id="mcpListContent" class="op-list"></div>
+      </div>
+    </div>
+    <div id="deskDiffPane" class="chat-panel hidden">
+      <div class="section-label">
+        <span id="diffListHeading">WORKSPACE CHANGES</span>
+        <button type="button" class="mini-btn" id="diffRefreshBtn">Refresh</button>
+      </div>
+      <div id="diffStatus" class="dialog-copy" role="status" aria-live="polite"></div>
+      <div class="op-diff-grid" id="diffLayout">
+        <div id="diffChangesList" class="op-list"></div>
+        <div id="diffPatchViewer" class="op-diff-viewer">
+          <div class="op-diff-head">
+            <strong id="diffSelectedPath">Select a changed file to inspect its patch.</strong>
+            <div class="op-card-actions">
+              <button type="button" class="button primary" id="diffAcceptBtn" disabled>Accept</button>
+              <button type="button" class="button secondary danger-btn" id="diffRevertBtn" disabled>Revert</button>
+            </div>
+          </div>
+          <pre id="diffPatchPre" class="op-diff-patch"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="shell operations-shell hidden" id="operationsView" aria-label="Operations">
+    <div class="welcome ops-welcome">
+      <div>
+        <p class="eyebrow" id="opsEyebrow">CAESAR OPERATIONS</p>
+        <h1 id="opsTitle">Operations</h1>
+        <p class="lede" id="opsLede">Live status of waiting approvals, AI spend, board work, missions, and crew.</p>
+      </div>
+      <div class="ops-head-actions">
+        <span class="op-pill" id="opsLiveBadge" data-live="false">Snapshot</span>
+        <button type="button" class="button secondary" id="opsRefreshBtn">Refresh</button>
+      </div>
+    </div>
+    <div id="opsErrorBanner" class="notice hidden" role="status" aria-live="polite"></div>
+    <section class="chat-panel ops-waiting-bar" id="opsWaitingBar" data-collapsed="true" aria-label="Waiting for You"></section>
+    <section class="chat-panel ops-spend-bar" id="opsSpendBar" aria-label="AI Spend"></section>
+    <div class="ops-main-grid">
+      <div class="chat-panel ops-work-panel">
+        <div class="ops-work-head">
+          <div class="section-label"><span id="opsWorkHeading">BOARD &amp; MISSIONS</span></div>
+          <div class="segmented ops-work-filters" role="group" aria-label="Work filter">
+            <button type="button" class="active" id="opsFilterAll">All</button>
+            <button type="button" id="opsFilterMissions">Missions</button>
+            <button type="button" id="opsFilterOrders">Orders</button>
+          </div>
+        </div>
+        <div class="ops-work-grid" id="opsWorkGrid"></div>
+      </div>
+      <aside class="chat-panel ops-crew-panel" aria-label="Crew and active runs">
+        <div class="section-label"><span id="opsCrewHeading">CREW &amp; ACTIVE RUNS</span></div>
+        <div class="ops-crew-list" id="opsCrewList"></div>
+      </aside>
+    </div>
+  </section>
+  <dialog id="dialog" aria-labelledby="dialogTitle"><form method="dialog" id="dialogForm"><div class="dialog-top"><span class="eyebrow" data-i="dialogLabel">WORKSPACE</span><button class="icon-button" value="cancel" data-i-aria="close"><span class="icon" data-icon="close" aria-hidden="true"></span></button></div><h2 id="dialogTitle"></h2><div id="dialogBody"></div><div id="dialogError" class="inline-error"></div><div class="dialog-actions" id="dialogActions"></div></form></dialog>
+  <dialog id="focusDialog" aria-labelledby="focusTitle"><div class="focus-dialog-top"><p class="eyebrow" data-i="focusMode">FOCUS MODE</p><button class="icon-button" id="closeFocus" data-i-aria="close"><span class="icon" data-icon="close" aria-hidden="true"></span></button></div><h2 id="focusTitle"></h2><p id="focusDescription" class="dialog-copy"></p></dialog>
+  <dialog id="catalogue" aria-labelledby="catalogueTitle"><div class="catalogue-head"><div><p class="eyebrow" data-i="catalogueLabel">PERSONALISE</p><h2 id="catalogueTitle" data-i="catalogueTitle">Add to your workspace</h2></div><button class="icon-button" id="closeCatalogue" data-i-aria="close"><span class="icon" data-icon="close" aria-hidden="true"></span></button></div>
+    <label class="search"><span class="icon" data-icon="search" aria-hidden="true"></span><input id="search" type="search" data-placeholder="search" data-i-aria="search"></label>
+    <div class="catalogue-filters"><div class="segmented" id="filters"><button data-filter="all" class="active" data-i="all">All</button><button data-filter="widget" data-i="widgets">Widgets</button><button data-filter="app" data-i="apps">Apps</button></div><span id="pageLabel"></span></div>
+    <div id="catalogueError" class="inline-error" role="status" aria-live="polite"></div>
+    <div id="catalogueItems" class="catalogue-items"></div>
+    <div class="catalogue-footer"><button class="button secondary" id="pageBack" data-i="previous">Previous</button><button class="button secondary" id="pageNext" data-i="next">Next</button></div>
+  </dialog>
+  <dialog id="connectorDialog" class="dialog" aria-labelledby="connectorDialogTitle">
+    <form id="connectorForm" novalidate>
+      <div class="dialog-top">
+        <span class="eyebrow" id="connectorDialogEyebrow">PLUGGABLE ENGINE</span>
+        <button type="button" class="icon-button" id="closeConnectorDialog" data-i-aria="close"><span class="icon" data-icon="close" aria-hidden="true"></span></button>
+      </div>
+      <h2 id="connectorDialogTitle">Add Agent</h2>
+      <div class="connector-presets-wrap">
+        <span class="field-label" id="connectorPresetsLabel">Presets</span>
+        <div class="preset-row" id="connectorPresets"></div>
+      </div>
+      <div class="connector-form-grid">
+        <label class="connector-field"><span id="connIdLabel">ID</span><input class="text-input" id="connId" name="id" required placeholder="openbot"></label>
+        <label class="connector-field"><span id="connLabelLabel">Label</span><input class="text-input" id="connLabel" name="label" required placeholder="OpenBot"></label>
+        <label class="connector-field"><span id="connKindLabel">Kind</span><select class="text-input" id="connKind" name="kind"><option value="openai-http">openai-http</option><option value="generic-cli">generic-cli</option><option value="webhook">webhook</option></select></label>
+        <label class="connector-field"><span id="connScopeLabel">Scope</span><select class="text-input" id="connScope" name="scope"><option value="local">local</option><option value="cloud">cloud</option></select></label>
+        <label class="connector-field connector-field-full"><span id="connEndpointLabel">Endpoint URL</span><input class="text-input" id="connEndpoint" name="endpoint" type="url" placeholder="http://127.0.0.1:8080/webhook"></label>
+        <label class="connector-field"><span id="connApiKeyEnvLabel">API Key Env Var</span><input class="text-input" id="connApiKeyEnv" name="apiKeyEnv" placeholder="XAI_API_KEY"></label>
+        <label class="connector-field"><span id="connModelIdLabel">Default Model ID</span><input class="text-input" id="connModelId" name="modelId" placeholder="default"></label>
+        <label class="connector-field"><span id="connBinaryLabel">CLI Binary</span><input class="text-input" id="connBinary" name="binary" placeholder="opencode"></label>
+        <label class="connector-field"><span id="connArgsLabel">CLI Args</span><input class="text-input" id="connArgs" name="args" placeholder="--prompt {{prompt}}"></label>
+      </div>
+      <div id="connectorDialogError" class="inline-error" role="status" aria-live="polite"></div>
+      <div class="dialog-actions">
+        <button type="button" class="button secondary" id="cancelConnectorBtn">Cancel</button>
+        <button type="submit" class="button primary" id="saveConnectorBtn">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="inboxMenu" class="inbox-menu hidden" role="menu" aria-label="Waiting items"></div>
+  <dialog id="commandPaletteDialog" class="cmd-palette-dialog" aria-labelledby="commandPaletteTitle">
+    <div class="dialog-top">
+      <span class="eyebrow" id="commandPaletteEyebrow">COMMAND PALETTE · CTRL+K</span>
+      <button type="button" class="icon-button" id="closeCommandPalette" data-i-aria="close"><span class="icon" data-icon="close" aria-hidden="true"></span></button>
+    </div>
+    <h2 id="commandPaletteTitle">Jump or run action</h2>
+    <input type="search" class="text-input cmd-palette-input" id="commandPaletteInput" placeholder="Search tabs and quick actions…" autocomplete="off">
+    <div id="commandPaletteStatus" class="dialog-copy cmd-palette-status" role="status" aria-live="polite"></div>
+    <div id="commandPaletteList" class="cmd-palette-list" role="listbox"></div>
+  </dialog>
+</body>
+</html>

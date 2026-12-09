@@ -1,0 +1,66 @@
+{
+  "actions": [
+    {
+      "kind": "goto",
+      "url": "http://127.0.0.1:4173/"
+    },
+    {
+      "kind": "click",
+      "selector": "#edit"
+    },
+    {
+      "kind": "click",
+      "selector": "#devices [data-device=\"phone\"]"
+    },
+    {
+      "kind": "click",
+      "selector": "#add"
+    },
+    {
+      "kind": "fill",
+      "selector": "#search",
+      "value": "Focus"
+    },
+    {
+      "kind": "click",
+      "selector": "[data-add=\"sample-focus\"]"
+    },
+    {
+      "kind": "click",
+      "selector": "#closeCatalogue"
+    },
+    {
+      "kind": "click",
+      "selector": "[data-size=\"l\"]"
+    },
+    {
+      "kind": "click",
+      "selector": "[data-action=\"later\"]"
+    },
+    {
+      "kind": "click",
+      "selector": "#done"
+    }
+  ],
+  "capture": {
+    "at_end": [
+      "screenshot",
+      "dom",
+      "accessibility"
+    ],
+    "events": [
+      "console",
+      "page_errors"
+    ]
+  },
+  "launch": true,
+  "headless": true,
+  "screenshot_each_step": true,
+  "environment": {
+    "width": 390,
+    "height": 844,
+    "locale": "en-US",
+    "timezone": "UTC",
+    "color_scheme": "light"
+  }
+}

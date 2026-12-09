@@ -1,0 +1,9 @@
+{
+  "id": "caesar-marketplace",
+  "name": "Caesar Marketplace",
+  "version": "0.1.0",
+  "entry": "src/index.ts",
+  "grants": ["ui:panel"],
+  "sha256": "0ef90798fa785fe2c13204510bfcc54d58ed63c82192243c0eb258dde783b50a",
+  "description": { "en": "Search, inspect and install skills, plugins and modules, each with an approval card.", "pl": "Wyszukuj, sprawdzaj i instaluj umiejętności, wtyczki i moduły, każdy z kartą zgody." }
+}

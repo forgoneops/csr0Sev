@@ -1,0 +1,13 @@
+{
+  "id": "caesar-terminal",
+  "name": "Caesar Terminal",
+  "version": "0.1.0",
+  "required": false,
+  "entry": "src/index.ts",
+  "grants": ["ui:panel", "ui:livebar", "storage:scoped"],
+  "sha256": "915805753f78ccf60d57c655236ef6d2257a005359e849a5558d4b90c8dc74fd",
+  "description": {
+    "en": "Owner-only terminal with pane, side dock, and tab placements, 4-way split, and bounded scrollback.",
+    "pl": "Terminal tylko dla właściciela z trybem panelu, doku bocznego i karty, podziałem 4-częściowym i ograniczonym buforem."
+  }
+}

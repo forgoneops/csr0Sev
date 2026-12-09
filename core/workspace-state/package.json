@@ -1,0 +1,11 @@
+{
+  "name": "caesar-workspace-state-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "build": "bun build ./src/main.ts --compile --outfile ./dist/caesar-workspace-state-server",
+    "start": "./dist/caesar-workspace-state-server"
+  }
+}

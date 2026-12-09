@@ -1,0 +1,13 @@
+{
+  "id": "caesar-missions",
+  "name": "Caesar Missions",
+  "version": "0.1.0",
+  "required": false,
+  "entry": "src/index.ts",
+  "grants": ["ui:panel"],
+  "sha256": "1388564a4be7265e62a959ee9516deb041880226fa46231e9fc0b661caff16de",
+  "description": {
+    "en": "Missions with a plan you approve, steps as board cards, a dispatcher, a document sweep, review and the Executor's rules.",
+    "pl": "Misje z planem do zatwierdzenia, krokami jako kartami na tablicy, dyspozytorem, zbieraniem dokumentów, oceną i zasadami Executora."
+  }
+}

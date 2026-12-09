@@ -1,0 +1,13 @@
+{
+  "name": "@caesar/operations",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./spend": "./src/spend.ts"
+  },
+  "scripts": {
+    "test": "bun test"
+  }
+}

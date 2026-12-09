@@ -1,0 +1,11 @@
+{
+  "name": "caesar-core-workspaces",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "bun build ./src/index.ts --outdir dist",
+    "test": "bun test"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "caesar-voice",
+  "name": "Voice",
+  "version": "0.1.0",
+  "required": false,
+  "entry": "src/index.ts",
+  "grants": ["ui:panel"],
+  "sha256": "936fe22c299c5743b3f3e2e459066658afaa94279afc9dfef1d111dbf7e8cfb4",
+  "description": {
+    "en": "Dictation anywhere, a local wake word and file transcription with a recordings library. Off until you turn it on.",
+    "pl": "Dyktowanie wszędzie, lokalne słowo wybudzające i transkrypcja plików z biblioteką nagrań. Wyłączone, dopóki go nie włączysz."
+  }
+}
