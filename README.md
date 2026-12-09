@@ -155,3 +155,5 @@ CAESAR is free software, made by people for people, and it stays free.
 - **Name and brand:** the CAESAR name, emblem, the Caesar character and "Apps Together Strong" are
   not covered by the code license. Forks are welcome under their own name. See
   [TRADEMARKS.md](TRADEMARKS.md).
+- **Artwork:** the Neo-Roma backgrounds and banners in `themes/neo-roma/art/` were generated with AI
+  for CAESAR and ship with it under the same terms as the code.
