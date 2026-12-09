@@ -5,7 +5,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [0.1.0] - 2026-12-09
 
-First public release.
+First public release. Code under AGPL-3.0-or-later; CAESAR name and brand under [TRADEMARKS.md](TRADEMARKS.md).
 
 ### Operations cockpit
 - One screen for the crew, the board (queued, running, review, done), missions and a *Waiting for You* lane.

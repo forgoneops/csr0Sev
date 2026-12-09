@@ -147,5 +147,11 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-[AGPL-3.0-or-later](LICENSE). If you run a modified CAESAR as a network service, you must share your
-changes under the same license.
+CAESAR is free software, made by people for people, and it stays free.
+
+- **Code:** [GNU AGPL-3.0-or-later](LICENSE). Use it, change it and share it, for any purpose,
+  forever. If you distribute a modified CAESAR, or run one as a network service, you must give your
+  users its complete source under the same license. Nobody can turn CAESAR into a closed product.
+- **Name and brand:** the CAESAR name, emblem, the Caesar character and "Apps Together Strong" are
+  not covered by the code license. Forks are welcome under their own name. See
+  [TRADEMARKS.md](TRADEMARKS.md).
