@@ -25,3 +25,11 @@ header.writeUInt32BE(size, 0); header.writeUInt32BE(size, 4); header[8] = 8; hea
 const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", header), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
 mkdirSync(new URL("./src-tauri/icons", import.meta.url), { recursive: true });
 writeFileSync(new URL("./src-tauri/icons/icon.png", import.meta.url), png);
+// tauri-build on Windows embeds icons/icon.ico as the exe resource and fails without it.
+// One PNG-compressed entry (valid ICO since Vista): 6-byte header + 16-byte directory entry.
+const ico = Buffer.alloc(22);
+ico.writeUInt16LE(0, 0); ico.writeUInt16LE(1, 2); ico.writeUInt16LE(1, 4);
+ico[6] = size; ico[7] = size; ico[8] = 0; ico[9] = 0;
+ico.writeUInt16LE(1, 10); ico.writeUInt16LE(32, 12);
+ico.writeUInt32LE(png.length, 14); ico.writeUInt32LE(22, 18);
+writeFileSync(new URL("./src-tauri/icons/icon.ico", import.meta.url), Buffer.concat([ico, png]));

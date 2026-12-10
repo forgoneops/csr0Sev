@@ -521,3 +521,65 @@ export function resetLayout(state: State, o: EditBase & { base: { id: string; pr
     return items;
   });
 }
+
+// ---------- CAESAR default boards (C1, C2) ----------
+
+/** The built-in CAESAR set, in order. `main` is the one board every state already has. Calendar and backup have no real API, so they are not listed. */
+export const CAESAR_BOARDS: readonly { id: string; name: string; widgets: readonly string[] }[] = [
+  { id: MAIN, name: "Main", widgets: ["caesar-engines", "caesar-notes", "caesar-knowledge"] },
+  { id: "caesar-board-daily", name: "Daily", widgets: ["caesar-approvals", "caesar-running"] },
+  { id: "caesar-board-content-studio", name: "Content Studio", widgets: [] },
+  { id: "caesar-board-web-studio", name: "Web Studio", widgets: [] },
+  { id: "caesar-board-home", name: "Home", widgets: ["caesar-engines", "caesar-notes", "caesar-knowledge"] },
+  { id: "caesar-board-dev", name: "Dev", widgets: ["caesar-running", "caesar-conversations"] },
+  { id: "caesar-board-knowledge", name: "Knowledge", widgets: ["caesar-notes", "caesar-knowledge", "caesar-conversations"] },
+  { id: "caesar-board-team-ops", name: "Team Ops", widgets: ["caesar-crew", "caesar-running", "caesar-approvals"] },
+  { id: "caesar-board-system", name: "System", widgets: ["caesar-engines", "caesar-machine"] },
+];
+
+/** The phone grid is two columns wide, so a widget gets the tall preset there to keep its summary readable. */
+const CAESAR_PRESET: Record<Device, Preset> = { desktop: "m", tablet: "m", phone: "l" };
+
+function caesarLayouts(widgets: readonly string[]): Layouts {
+  const out = emptyLayouts();
+  for (const d of DEVICES) {
+    const size = presetSize(d, CAESAR_PRESET[d])!;
+    out[d] = widgets.reduce<Item[]>((items, id) => addByG5(items, id, size.w, size.h, d), []);
+  }
+  return out;
+}
+
+/**
+ * C1: the boards of `state` plus the CAESAR ones: a missing board is created, an empty `main` is filled,
+ * and anything the user already has stays untouched. The 20-board cap applies; boards that don't fit are left out.
+ */
+function withCaesarBoards(state: State): { boards: Board[]; added: number; skipped: number } {
+  const have = new Set(state.boards.map((b) => b.id));
+  let room = MAX_BOARDS - state.boards.length, skipped = 0, added = 0;
+  const boards = state.boards.map((b) => {
+    if (b.id !== MAIN || !DEVICES.every((d) => b.layouts[d].length === 0)) return b;
+    added++;
+    return { ...b, layouts: { ...b.layouts, ...caesarLayouts(CAESAR_BOARDS[0]!.widgets) } };
+  });
+  for (const def of CAESAR_BOARDS) {
+    if (have.has(def.id)) continue;
+    if (room-- <= 0) { skipped++; continue; }
+    added++;
+    boards.push({ id: def.id, name: def.name, layouts: caesarLayouts(def.widgets) });
+  }
+  return { boards, added, skipped };
+}
+
+/** C2: a fresh install starts with the CAESAR set (version 0, `main` active). */
+export function caesarState(): State {
+  const blank: State = { version: 0, active: MAIN, boards: [{ id: MAIN, name: "Main", layouts: emptyLayouts() }] };
+  return { ...blank, boards: withCaesarBoards(blank).boards };
+}
+
+/** C1: adds the missing CAESAR boards to an existing state. Nothing to add changes nothing; no room at all is `too_many_boards`. */
+export function addCaesarBoards(state: State, o: { baseVersion: number }): Result {
+  if (o.baseVersion !== state.version) return fail("conflict");
+  const r = withCaesarBoards(state);
+  if (r.added === 0) return r.skipped ? fail("too_many_boards") : { ok: true, state };
+  return bump(state, { boards: r.boards });
+}

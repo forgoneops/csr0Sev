@@ -78,6 +78,8 @@ describe("Slice 5 Setup Wizard UI & shell integration (A-001..A-006)", () => {
 
     const clientJs = await (await fetch(`${base}/src/client.js`)).text();
     expect(clientJs).toContain("/api/setup/state");
+    expect(clientJs).toContain("data-setup-allow-host"); // blocked agents get an Allow button
+    expect(clientJs).toContain("/api/egress/policy");
     expect(clientJs).toContain("/api/setup/wizard");
     expect(clientJs).toContain("/api/setup/detect");
     expect(clientJs).toContain("/api/setup/prove");

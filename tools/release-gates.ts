@@ -253,14 +253,15 @@ function runGateB(): GateResult {
 
 function runGateC(): GateResult {
   const indexHtmlPath = join(ROOT, "core/shell-screen/index.html");
-  const buildShPath = join(ROOT, "native/build.sh");
+  const buildShPath = join(ROOT, "native/embed-assets.ts");
+  const windowsPs1Path = join(ROOT, "packaging/windows/build-windows.ps1");
 
   if (!existsSync(indexHtmlPath) || !existsSync(buildShPath)) {
     return {
       id: "Gate C",
       name: "Native Embedded Assets Parity",
       status: "FAIL",
-      summary: "Missing core/shell-screen/index.html or native/build.sh",
+      summary: "Missing core/shell-screen/index.html or native/embed-assets.ts",
       details: [],
     };
   }
@@ -295,7 +296,7 @@ function runGateC(): GateResult {
       id: "Gate C",
       name: "Native Embedded Assets Parity",
       status: "FAIL",
-      summary: "Could not parse EMBEDDED_FILES Object.entries({...}) in native/build.sh",
+      summary: "Could not parse EMBEDDED_FILES Object.entries({...}) in native/embed-assets.ts",
       details: [],
     };
   }
@@ -309,8 +310,16 @@ function runGateC(): GateResult {
   const missing: string[] = [];
   for (const asset of Array.from(requiredAssets).sort()) {
     if (!embeddedKeys.has(asset)) {
-      missing.push(`Missing from native/build.sh EMBEDDED_FILES: ${asset}`);
+      missing.push(`Missing from native/embed-assets.ts EMBEDDED_FILES: ${asset}`);
     }
+  }
+
+  // Both packagers must use the shared map; an inline copy is how the Windows build drifted before.
+  for (const [label, file] of [["native/build.sh", join(ROOT, "native/build.sh")], ["packaging/windows/build-windows.ps1", windowsPs1Path]] as const) {
+    if (!existsSync(file)) continue;
+    const text = readFileSync(file, "utf8");
+    if (!text.includes("embed-assets.ts")) missing.push(`${label} does not call native/embed-assets.ts`);
+    if (/Object\.entries\(\{/.test(text) || /"\/src\/client\.js"/.test(text)) missing.push(`${label} carries its own inline asset map`);
   }
 
   if (missing.length > 0) {
@@ -318,7 +327,7 @@ function runGateC(): GateResult {
       id: "Gate C",
       name: "Native Embedded Assets Parity",
       status: "FAIL",
-      summary: `${missing.length} of ${requiredAssets.size} required asset(s) missing from native/build.sh`,
+      summary: `${missing.length} of ${requiredAssets.size} required asset(s) missing from native/embed-assets.ts`,
       details: missing,
     };
   }
@@ -327,7 +336,7 @@ function runGateC(): GateResult {
     id: "Gate C",
     name: "Native Embedded Assets Parity",
     status: "PASS",
-    summary: `All ${requiredAssets.size} HTML/theme assets present in native/build.sh`,
+    summary: `All ${requiredAssets.size} HTML/theme assets present in native/embed-assets.ts, used by Linux and Windows builds`,
     details: [],
   };
 }

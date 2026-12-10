@@ -69,12 +69,14 @@ class KeyringBackend implements Backend {
 /** Plaintext JSON at mode 0600 inside a 0700 directory, replaced atomically. */
 class FileBackend implements Backend {
   repaired = false;
-  constructor(private readonly path: string) {}
+  constructor(private readonly path: string, private readonly posixModes = process.platform !== "win32") {}
   async load(): Promise<Record<string, string>> {
     let raw: string;
     try {
       const st = await stat(this.path);
-      if ((st.mode & 0o077) !== 0) { await chmod(this.path, 0o600); this.repaired = true; }
+      // POSIX mode bits are fake on Windows (always 0o666/0o444) and chmod cannot narrow them; the
+      // user profile ACL is the boundary there, so only check and repair where the bits mean something.
+      if (this.posixModes && (st.mode & 0o077) !== 0) { await chmod(this.path, 0o600); this.repaired = true; }
       raw = await readFile(this.path, "utf8");
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};

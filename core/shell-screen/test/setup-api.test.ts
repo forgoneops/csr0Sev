@@ -29,7 +29,13 @@ test("the shell serves the owner-only setup API: state, detect, doctor", async (
   const detect = await (await fetch(`${base}/detect`, { method: "POST" })).json() as any;
   expect(detect.offered).toEqual(["hermes"]);
   await server.egressPolicy.setTarget("hermes.example.com", "chat", false);
-  expect((await (await fetch(`${base}/detect`, { method: "POST" })).json() as any).offered).toEqual([]); // denied host: not offered
+  const denied = await (await fetch(`${base}/detect`, { method: "POST" })).json() as any;
+  expect(denied.offered).toEqual([]); // denied host: not offered
+  expect(denied.agents[0]).toMatchObject({ id: "hermes", state: "egress_blocked", egress: { host: "hermes.example.com", trigger: "chat" }, fix: "Allow hermes.example.com so CAESAR can check and use Stub Hermes." });
+  await server.egressPolicy.setTarget("hermes.example.com", "chat", true);
+  const again = await (await fetch(`${base}/detect`, { method: "POST" })).json() as any;
+  expect(again.offered).toEqual(["hermes"]); // allowed again: detected and offered
+  expect(again.agents[0].state).toBe("ready");
   const doctor = await (await fetch(`${base}/doctor`)).json() as any;
   expect(doctor.report.checks.map((c: { id: string }) => c.id)).toEqual(["runtime", "data", "agents", "secrets", "sandbox", "updater"]);
   expect(doctor.report.checks.find((c: { id: string }) => c.id === "secrets").status).toBe("degraded"); // file fallback is said plainly

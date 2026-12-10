@@ -2,7 +2,10 @@
 param(
     [string]$OutDir = "",
     [string]$Version = "",
-    [switch]$Zip
+    [switch]$Zip,
+    # Use only crates already in the local cargo cache (matches native/build.sh). Off by default so a
+    # fresh machine or CI runner can fetch dependencies.
+    [switch]$Offline
 )
 
 $ErrorActionPreference = "Stop"
@@ -47,70 +50,16 @@ if ($LASTEXITCODE -ne 0) { throw "create-icon.mjs failed with exit code $LASTEXI
     --outfile (Join-Path $Generated "core.js")
 if ($LASTEXITCODE -ne 0) { throw "bun build core.js failed with exit code $LASTEXITCODE" }
 
-$embedScript = @'
-const fs = require("node:fs");
-const path = require("node:path");
-const root = process.env.PROJECT_ROOT;
-const output = process.env.GENERATED_DIR;
-const screen = path.join(root, "core", "shell-screen");
-const icons = [
-  "workspace","add","close","delete","desktop","done","earlier","edit","error",
-  "later","more","move","phone","rename","reset","resize","retry","search",
-  "suggestion","tablet","warning"
-];
-const map = {
-  "/": "index.html",
-  "/index.html": "index.html",
-  "/manifest.webmanifest": "manifest.webmanifest",
-  "/sw.js": "sw.js",
-  "/src/client.js": "src/client.ts",
-  "/src/chat-ui.js": "src/chat-ui.ts",
-  "/src/tabularium.js": "src/tabularium.ts",
-  "/src/tabularium.css": "src/tabularium.css",
-  "/src/updater-ui.js": "src/updater-ui.ts",
-  "/src/updater.css": "src/updater.css",
-  "/src/slice6-ui.js": "src/slice6-ui.ts",
-  "/src/slice6.css": "src/slice6.css",
-  "/src/theme-ui.js": "src/theme-ui.ts",
-  "/themes/neo-roma/theme.css": "../../themes/neo-roma/theme.css",
-  "/themes/neutral/theme.css": "../../themes/neutral/theme.css",
-  "/src/style.css": "src/style.css",
-  "/src/registry.json": "src/registry.json",
-  "/src/core.js": "core.js",
-  ...Object.fromEntries(icons.map((name) => [`/icons/${name}.svg`, `icons/${name}.svg`]))
-};
-const assets = {};
-for (const [url, file] of Object.entries(map)) {
-  const filename = file === "core.js" ? path.join(output, file) : path.join(screen, file);
-  const source = fs.readFileSync(filename, "utf8");
-  assets[url] = file.endsWith(".ts")
-    ? new Bun.Transpiler({ loader: "ts" }).transformSync(source)
-    : source;
-}
-fs.writeFileSync(
-  path.join(output, "embedded-assets.ts"),
-  `export const EMBEDDED_FILES: Readonly<Record<string, string>> = ${JSON.stringify(assets)};\n`
-);
-'@
-
-$prevProjectRoot = $env:PROJECT_ROOT
-$prevGeneratedDir = $env:GENERATED_DIR
-try {
-    $env:PROJECT_ROOT = $ProjectRoot
-    $env:GENERATED_DIR = $Generated
-    & bun -e $embedScript
-    if ($LASTEXITCODE -ne 0) { throw "Embedded asset generation failed with exit code $LASTEXITCODE" }
-} finally {
-    $env:PROJECT_ROOT = $prevProjectRoot
-    $env:GENERATED_DIR = $prevGeneratedDir
-}
+# Same asset map as native/build.sh (native/embed-assets.ts is the single source; Gate C checks it).
+& bun (Join-Path $NativeRoot "embed-assets.ts") $ProjectRoot $Generated
+if ($LASTEXITCODE -ne 0) { throw "Embedded asset generation failed with exit code $LASTEXITCODE" }
 
 Write-Host "Compiling caesar-shell-server.exe..."
 $SidecarExe = Join-Path $Generated "caesar-shell-server.exe"
 & bun build --compile (Join-Path $TauriRoot "sidecar.ts") --outfile $SidecarExe
 if ($LASTEXITCODE -ne 0) { throw "bun build --compile failed with exit code $LASTEXITCODE" }
 
-Write-Host "Building caesar-native.exe (release, offline)..."
+Write-Host "Building caesar-native.exe (release)..."
 $prevRustFlags = $env:RUSTFLAGS
 $remapFlags = "--remap-path-prefix=$env:USERPROFILE=/build --remap-path-prefix=$ProjectRoot=/src"
 try {
@@ -119,7 +68,9 @@ try {
     } else {
         $env:RUSTFLAGS = $remapFlags
     }
-    & cargo build --release --offline --manifest-path (Join-Path $TauriRoot "Cargo.toml")
+    $cargoArgs = @("build", "--release", "--manifest-path", (Join-Path $TauriRoot "Cargo.toml"))
+    if ($Offline) { $cargoArgs += "--offline" }
+    & cargo @cargoArgs
     if ($LASTEXITCODE -ne 0) { throw "cargo build failed with exit code $LASTEXITCODE" }
 } finally {
     $env:RUSTFLAGS = $prevRustFlags

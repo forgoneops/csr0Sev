@@ -4,8 +4,9 @@ import { ConnectorRegistry } from "../../connectors/src/index.ts";
 import { SecretsService } from "../../secrets/src/index.ts";
 import { SubprocessModuleSandboxRunner } from "../../modules/src/index.ts";
 import { exitCodeFor, formatReport, runDoctor } from "./doctor.ts";
+import { caesarDataDir } from "../../platform/src/index.ts";
 
-const dataDir = resolve(process.env.CAESAR_DATA_DIR ?? `${process.env.XDG_DATA_HOME ?? `${process.env.HOME}/.local/share`}/caesar`);
+const dataDir = resolve(process.env.CAESAR_DATA_DIR ?? caesarDataDir());
 const secrets = new SecretsService({ filePath: join(dataDir, "secrets.json") });
 const secretsOk = await secrets.init().then(() => true, () => false);
 const report = await runDoctor({

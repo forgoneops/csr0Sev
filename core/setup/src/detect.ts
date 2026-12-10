@@ -67,9 +67,9 @@ export async function detectSetup(options: DetectSetupOptions = {}): Promise<Set
   const modelCatalog = [
     { id: "hermes-caesar", label: "Hermes Caesar", provider: "Hermes", local: true, binary: "hermes" },
     { id: "hermes-fast", label: "Hermes Fast", provider: "Hermes", local: true, binary: "hermes" },
-    { id: "claude-sonnet-4", label: "Claude Sonnet 4", provider: "Anthropic", local: false, binary: "claude" },
-    { id: "claude-opus-4", label: "Claude Opus 4", provider: "Anthropic", local: false, binary: "claude" },
-    { id: "claude-haiku-4", label: "Claude Haiku 4", provider: "Anthropic", local: false, binary: "claude" },
+    { id: "claude-sonnet-4", label: "Claude Sonnet", provider: "Anthropic", local: false, binary: "claude" },
+    { id: "claude-opus-4", label: "Claude Opus", provider: "Anthropic", local: false, binary: "claude" },
+    { id: "claude-haiku-4", label: "Claude Haiku", provider: "Anthropic", local: false, binary: "claude" },
     { id: "gpt-5-codex", label: "GPT-5 Codex", provider: "OpenAI", local: false, binary: "codex" },
     { id: "gpt-5-codex-mini", label: "GPT-5 Codex Mini", provider: "OpenAI", local: false, binary: "codex" },
     { id: "agy-default", label: "Agy Default", provider: "Antigravity", local: false, binary: "agy" },

@@ -39,6 +39,20 @@ export function moduleRootFor(entryPath: string, entry: string): string | null {
   return resolve(root, rel) === resolve(entryPath) ? root : null;
 }
 
+/** Output cap per stream: a flooding module is killed instead of filling host memory. */
+const MAX_OUTPUT_BYTES = 8 * 1024 * 1024;
+
+async function readCapped(stream: ReadableStream<Uint8Array>, onOver: () => void): Promise<string> {
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for await (const chunk of stream) {
+    total += chunk.length;
+    if (total > MAX_OUTPUT_BYTES) { onOver(); break; }
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString();
+}
+
 function exists(path: string): ReturnType<typeof lstatSync> | null {
   try { return lstatSync(path); } catch { return null; }
 }
@@ -153,11 +167,14 @@ try {
         timeout: timeoutMs,
         env: { PATH: "/usr/bin:/bin" }, // bwrap itself gets nothing from the host either
       });
+      let flooded = false;
+      const onOver = () => { flooded = true; proc.kill(); };
       const [stdout, stderr, exitCode] = await Promise.all([
-        new Response(proc.stdout).text(),
-        new Response(proc.stderr).text(),
+        readCapped(proc.stdout, onOver),
+        readCapped(proc.stderr, onOver),
         proc.exited,
       ]);
+      if (flooded) return { ok: false, crashed: true, error: "Module output exceeded the size limit." };
       const lastLine = stdout
         .split("\n")
         .filter((l) => l.startsWith(nonce))

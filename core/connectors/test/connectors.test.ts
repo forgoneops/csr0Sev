@@ -183,6 +183,40 @@ describe("core/connectors contract suite (A-030..A-035)", () => {
     expect(failed.errorCode).toBe("provider_timeout");
   });
 
+  test("real Claude Code and Codex CLI streams parse into deltas, with the CLI flags they require", async () => {
+    const seen: string[][] = [];
+    const runner = (lines: string[]): CliRunner => ({
+      ...createFakeRunner({}),
+      async *streamLines(_binary, args) {
+        seen.push(args);
+        yield* lines;
+      },
+    });
+    const collect = async (adapter: ConnectorAdapter, model: string) => {
+      const out: ConnectorEvent[] = [];
+      for await (const ev of adapter.stream({ sessionId: "s", turnId: "t", model, room: "lair", messages: [{ role: "user", content: "hi" }] })) out.push(ev);
+      return out;
+    };
+
+    const claude = await collect(createClaudeAdapter({ runner: runner([
+      JSON.stringify({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "text_delta", text: "Hel" } } }),
+      JSON.stringify({ type: "stream_event", event: { type: "content_block_delta", delta: { type: "text_delta", text: "lo" } } }),
+      JSON.stringify({ type: "assistant", message: { content: [{ type: "text", text: "Hello" }] } }),
+    ]) }), "claude-sonnet-4");
+    expect(claude.filter((e) => e.type === "delta").map((e) => (e as { text: string }).text).join("")).toBe("Hello");
+    expect(seen[0]).toEqual(expect.arrayContaining(["--verbose", "--include-partial-messages"]));
+    expect(seen[0]![seen[0]!.indexOf("--model") + 1]).toBe("sonnet");
+
+    const codex = await collect(createCodexAdapter({ runner: runner([
+      JSON.stringify({ type: "item.completed", item: { type: "agent_message", text: "ok" } }),
+      JSON.stringify({ type: "turn.failed", error: { message: "boom" } }),
+    ]) }), "gpt-5-codex");
+    expect(codex.some((e) => e.type === "delta" && e.text === "ok")).toBe(true);
+    expect(codex.some((e) => e.type === "error" && e.error.cause === "boom")).toBe(true);
+    expect(seen[1]).toContain("--skip-git-repo-check");
+    expect(seen[1]).not.toContain("--model");
+  });
+
   test("A-014 refuses unsupported attachments before sending", () => {
     const codex = createCodexAdapter({ runner: createFakeRunner({}) });
     const refused = validateAttachmentsForAdapter(codex, [
