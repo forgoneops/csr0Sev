@@ -3,7 +3,7 @@
 import { runWithEgressPolicy, type EgressPolicyStore } from "../../egress/src/index.ts";
 import type { ConnectorEvent, ConnectorId, ConnectorRegistry, TransportState } from "../../connectors/src/index.ts";
 
-export type AgentState = "ready" | "proven" | "signed_out" | "not_installed" | "needs_update" | "failing" | "error";
+export type AgentState = "ready" | "proven" | "signed_out" | "not_installed" | "needs_update" | "failing" | "error" | "egress_blocked";
 
 export interface AgentDetection {
   id: ConnectorId;
@@ -14,6 +14,8 @@ export interface AgentDetection {
   state: AgentState;
   detail: string;
   fix: string | null;
+  /** Set only for egress_blocked: what the owner can allow with one click. */
+  egress?: { host: string; trigger: string };
 }
 
 const FIX: Partial<Record<TransportState, string>> = {
@@ -37,6 +39,16 @@ function stateOf(t: TransportState, proven: boolean): AgentState {
 export async function detectAgents(registry: ConnectorRegistry): Promise<AgentDetection[]> {
   const out: AgentDetection[] = [];
   for (const adapter of registry.listEnabledAdapters()) {
+    const eg = adapter.egress;
+    // Fail-closed stays: a denied host is never probed, only explained.
+    if (registry.egressPolicy && eg?.host && eg.trigger && !(await registry.egressPolicy.allows(eg.host, eg.trigger).catch(() => false))) {
+      out.push({
+        id: adapter.id, label: adapter.label, installed: false, signedIn: false, proven: false, state: "egress_blocked",
+        detail: `Outbound call to '${eg.host}' is disabled for trigger '${eg.trigger}'.`,
+        fix: `Allow ${eg.host} so CAESAR can check and use ${adapter.label}.`, egress: { host: eg.host, trigger: eg.trigger },
+      });
+      continue;
+    }
     const h = await registry.probe(adapter.id).catch((err: unknown) => ({
       installed: false, signedIn: false, proven: false, transportState: "error" as const,
       detail: err instanceof Error ? err.message : String(err),

@@ -219,31 +219,8 @@ function writeSeenTabs(seen: Set<string>): void {
   }
 }
 
-/** Static, zero-curve pixel-geometric Chibi Caesar warrior-ape SVG with angular laurel crown. */
-const CHIBI_CAESAR_SVG = `<svg class="chibi-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true" shape-rendering="crispEdges">
-  <polygon class="chibi-laurel" points="10,16 18,12 16,20 10,20" fill="#E2C16E"/>
-  <polygon class="chibi-laurel" points="16,10 26,8 22,16 16,16" fill="#E2C16E"/>
-  <polygon class="chibi-laurel" points="54,16 46,12 48,20 54,20" fill="#E2C16E"/>
-  <polygon class="chibi-laurel" points="48,10 38,8 42,16 48,16" fill="#E2C16E"/>
-  <rect class="chibi-laurel" x="26" y="7" width="12" height="5" fill="#E2C16E"/>
-  <polygon class="chibi-crest" points="28,3 36,3 34,8 30,8" fill="#FF7655"/>
-  <rect class="chibi-ear" x="9" y="24" width="7" height="12" fill="#202E38"/>
-  <rect class="chibi-ear" x="48" y="24" width="7" height="12" fill="#202E38"/>
-  <polygon class="chibi-head" points="16,16 48,16 50,24 50,42 44,48 20,48 14,42 14,24" fill="#18232B"/>
-  <polygon class="chibi-brow" points="16,18 48,18 46,24 18,24" fill="#202E38"/>
-  <rect class="chibi-visor" x="18" y="24" width="28" height="8" fill="#4ADCE4"/>
-  <rect x="22" y="26" width="6" height="4" fill="#11181F"/>
-  <rect x="36" y="26" width="6" height="4" fill="#11181F"/>
-  <rect class="chibi-visor-glint" x="23" y="27" width="2" height="2" fill="#F3F4EF"/>
-  <rect class="chibi-visor-glint" x="37" y="27" width="2" height="2" fill="#F3F4EF"/>
-  <polygon class="chibi-muzzle" points="20,34 44,34 42,45 22,45" fill="#2B3B47"/>
-  <rect x="28" y="36" width="3" height="2" fill="#11181F"/>
-  <rect x="33" y="36" width="3" height="2" fill="#11181F"/>
-  <rect class="chibi-mouth" x="25" y="41" width="14" height="2" fill="#E2C16E"/>
-  <polygon class="chibi-mantle" points="14,48 50,48 54,60 10,60" fill="#202E38"/>
-  <polygon class="chibi-trim" points="20,48 44,48 39,56 25,56" fill="#FF7655"/>
-  <rect class="chibi-clasp" x="29" y="50" width="6" height="6" fill="#E2C16E"/>
-</svg>`;
+/** Original CaesarOS chibi guide artwork (monkey Caesar, laurel, scar, crystal). */
+const CHIBI_CAESAR_SVG = `<img class="chibi-svg" src="/themes/neo-roma/art/chibi-caesar.webp" width="52" height="52" alt="" aria-hidden="true" draggable="false">`;
 
 export function computeChibiState(summary: OperationsSummaryLike | null, customError: string): {
   mood: ChibiMood;

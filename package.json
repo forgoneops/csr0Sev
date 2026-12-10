@@ -6,7 +6,7 @@
     "build": "bash native/build.sh",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "cd core/workspaces && bun test && cd ../workspace-state && bun test && cd ../connectors && bun test && cd ../chat && bun test && cd ../secrets && bun test && cd ../egress && bun test && cd ../brain && bun test && cd ../harness && bun test && cd ../diff-review && bun test && cd ../operations && bun test && cd ../shell-screen && bun test && cd ../brain-mcp && bun test && cd ../modules && bun test && cd ../updater && bun test",
-    "test:all": "bun run test && bun test core/setup core/harness core/diff-review core/operations modules tests/slice9",
+    "test:all": "bun run test && bun test core/platform core/setup core/harness core/diff-review core/operations modules tests/slice9",
     "gates": "bun tools/release-gates.ts"
   },
   "devDependencies": {

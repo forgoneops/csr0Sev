@@ -327,6 +327,8 @@ const chatDict: Record<Language, Record<string, string>> = {
 
 const escMap: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const esc = (v: unknown): string => String(v).replace(/[&<>"']/g, (c) => escMap[c] ?? c);
+// Agents answer in markdown; render only bold, inline code and headings. Escaping runs first, so this adds no HTML injection path.
+const inlineMd = (v: unknown): string => esc(v).replace(/^#{1,4} +(.+)$/gm, "<strong>$1</strong>").replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/`([^`\n]+)`/g, "<code>$1</code>");
 
 interface CrewMemberRef {
   id: string;
@@ -1046,7 +1048,7 @@ function renderChat(): void {
           return `<article class="msg msg-${esc(m.role)} msg-status-${esc(m.status)}" data-msg-id="${esc(m.id)}">
             <div class="msg-meta"><span>${esc(m.role.toUpperCase())}</span><small>${esc(m.status)}</small></div>
             ${attHtml}${thinkingHtml}${toolsHtml}
-            <div class="msg-body">${esc(m.content)}${streamingDiamonds}</div>
+            <div class="msg-body">${inlineMd(m.content)}${streamingDiamonds}</div>
             ${actionsHtml}
           </article>`;
         })

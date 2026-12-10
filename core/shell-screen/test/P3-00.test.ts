@@ -23,8 +23,14 @@ test("P3-00 serves the embedded client JavaScript at its allow-listed route",asy
 });
 test("P3-00a serves the invented widget registry as authoritative availability",async()=>{
  const s=await start(),base=`http://127.0.0.1:${s.port}`;
- expect(sampleRegistry.every(x=>x.id.startsWith("sample-"))).toBe(true);
+ expect(sampleRegistry.every(x=>x.id.startsWith("sample-")||x.id.startsWith("caesar-"))).toBe(true);
+ const caesar=["engines","notes","knowledge","approvals","running","conversations","crew","machine"].map(x=>"caesar-"+x);
+ expect(caesar.every(id=>sampleRegistry.some(x=>x.id===id&&x.kind==="widget"))).toBe(true);
+ expect(sampleRegistry.some(x=>x.id==="sample-agenda")).toBe(true);
  const state=await (await fetch(base+"/api/workspaces/state")).json() as any;
  const changed=await fetch(base+"/api/workspaces/change",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({baseVersion:state.state.version,change:{type:"addItem",board:"main",device:"phone",id:"sample-agenda",preset:"m"}})});
- expect(changed.status).toBe(200);expect((await changed.json() as any).state.boards[0].layouts.phone[0].id).toBe("sample-agenda");
+ expect(changed.status).toBe(200);expect((await changed.json() as any).state.boards[0].layouts.phone.some((i:any)=>i.id==="sample-agenda")).toBe(true);
+ const after=await (await fetch(base+"/api/workspaces/state")).json() as any;
+ const added=await fetch(base+"/api/workspaces/change",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({baseVersion:after.state.version,change:{type:"addItem",board:"main",device:"phone",id:"caesar-machine",preset:"m"}})});
+ expect(added.status).toBe(200);
 });

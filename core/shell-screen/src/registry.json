@@ -245,5 +245,157 @@
     "group": "Samples",
     "base": false,
     "preset": "s"
+  },
+  {
+    "id": "caesar-engines",
+    "kind": "widget",
+    "title": {
+      "en": "Engines",
+      "pl": "Silniki"
+    },
+    "aliases": [
+      "connectors",
+      "agents"
+    ],
+    "description": {
+      "en": "Which agent engines are ready.",
+      "pl": "Które silniki agentów są gotowe."
+    },
+    "group": "CAESAR",
+    "base": false,
+    "preset": "m"
+  },
+  {
+    "id": "caesar-notes",
+    "kind": "widget",
+    "title": {
+      "en": "Notes",
+      "pl": "Notatki"
+    },
+    "aliases": [
+      "brain",
+      "recent"
+    ],
+    "description": {
+      "en": "Your most recent brain notes.",
+      "pl": "Twoje najnowsze notatki z mózgu."
+    },
+    "group": "CAESAR",
+    "base": false,
+    "preset": "m"
+  },
+  {
+    "id": "caesar-knowledge",
+    "kind": "widget",
+    "title": {
+      "en": "Knowledge",
+      "pl": "Wiedza"
+    },
+    "aliases": [
+      "brain",
+      "memory"
+    ],
+    "description": {
+      "en": "Brain size, proposals and grants.",
+      "pl": "Rozmiar mózgu, propozycje i zgody."
+    },
+    "group": "CAESAR",
+    "base": false,
+    "preset": "m"
+  },
+  {
+    "id": "caesar-approvals",
+    "kind": "widget",
+    "title": {
+      "en": "Approvals",
+      "pl": "Zatwierdzenia"
+    },
+    "aliases": [
+      "inbox",
+      "egress"
+    ],
+    "description": {
+      "en": "What waits for your decision, and egress.",
+      "pl": "Co czeka na Twoją decyzję oraz ruch wychodzący."
+    },
+    "group": "CAESAR",
+    "base": false,
+    "preset": "m"
+  },
+  {
+    "id": "caesar-running",
+    "kind": "widget",
+    "title": {
+      "en": "Running",
+      "pl": "W toku"
+    },
+    "aliases": [
+      "operations",
+      "work"
+    ],
+    "description": {
+      "en": "Work in progress and items waiting for you.",
+      "pl": "Prace w toku i rzeczy czekające na Ciebie."
+    },
+    "group": "CAESAR",
+    "base": false,
+    "preset": "m"
+  },
+  {
+    "id": "caesar-conversations",
+    "kind": "widget",
+    "title": {
+      "en": "Conversations",
+      "pl": "Rozmowy"
+    },
+    "aliases": [
+      "chat",
+      "sessions"
+    ],
+    "description": {
+      "en": "Your latest chat sessions.",
+      "pl": "Twoje ostatnie sesje czatu."
+    },
+    "group": "CAESAR",
+    "base": false,
+    "preset": "m"
+  },
+  {
+    "id": "caesar-crew",
+    "kind": "widget",
+    "title": {
+      "en": "Crew",
+      "pl": "Załoga"
+    },
+    "aliases": [
+      "team",
+      "agents"
+    ],
+    "description": {
+      "en": "Who on the crew is working.",
+      "pl": "Kto z załogi teraz pracuje."
+    },
+    "group": "CAESAR",
+    "base": false,
+    "preset": "m"
+  },
+  {
+    "id": "caesar-machine",
+    "kind": "widget",
+    "title": {
+      "en": "Machine",
+      "pl": "Maszyna"
+    },
+    "aliases": [
+      "doctor",
+      "hardware"
+    ],
+    "description": {
+      "en": "Self-test of this machine.",
+      "pl": "Autotest tej maszyny."
+    },
+    "group": "CAESAR",
+    "base": false,
+    "preset": "m"
   }
 ]

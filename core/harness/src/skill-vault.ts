@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import type { ToolRisk } from "./types.ts";
 
 export const SKILL_GROUPS = [
@@ -36,6 +37,8 @@ export interface SkillEntry {
   tokenCost: number;
   body: string;
   source?: string;
+  /** On-disk SKILL.md; body is read lazily from here when the skill is routed or fetched. */
+  sourcePath?: string;
 }
 
 export interface SkillSummary {
@@ -88,6 +91,7 @@ function cloneEntry(entry: SkillEntry): SkillEntry {
     tokenCost: entry.tokenCost,
     body: entry.body,
     ...(entry.source !== undefined ? { source: entry.source } : {}),
+    ...(entry.sourcePath !== undefined ? { sourcePath: entry.sourcePath } : {}),
   };
 }
 
@@ -138,6 +142,20 @@ function scoreSkill(intentLower: string, intentTokens: Set<string>, skill: Skill
 export class SkillVault {
   private readonly skills = new Map<string, SkillEntry>();
   private readonly sessionLoaded = new Map<string, Set<string>>();
+
+  constructor(private readonly opts: { readBody?: (sourcePath: string) => string } = {}) {}
+
+  private withBody(skill: SkillEntry): SkillEntry {
+    const out = cloneEntry(skill);
+    if (!out.body && out.sourcePath && this.opts.readBody) {
+      try {
+        out.body = this.opts.readBody(out.sourcePath);
+      } catch {
+        // file vanished since startup: route with an empty body rather than fail
+      }
+    }
+    return out;
+  }
 
   register(entry: SkillEntry): SkillEntry {
     const id = typeof entry.id === "string" ? entry.id.trim() : "";
@@ -196,6 +214,10 @@ export class SkillVault {
 
     const source =
       typeof entry.source === "string" && entry.source.trim() ? entry.source.trim() : undefined;
+    const sourcePath =
+      typeof entry.sourcePath === "string" && entry.sourcePath.trim()
+        ? entry.sourcePath.trim()
+        : undefined;
 
     const stored: SkillEntry = {
       id,
@@ -207,6 +229,7 @@ export class SkillVault {
       tokenCost: Math.floor(entry.tokenCost),
       body: entry.body,
       ...(source !== undefined ? { source } : {}),
+      ...(sourcePath !== undefined ? { sourcePath } : {}),
     };
 
     this.skills.set(id, stored);
@@ -225,7 +248,7 @@ export class SkillVault {
 
   get(id: string): SkillEntry | undefined {
     const found = this.skills.get(id);
-    return found ? cloneEntry(found) : undefined;
+    return found ? this.withBody(found) : undefined;
   }
 
   listByGroup(group?: SkillGroup): SkillEntry[] {
@@ -338,7 +361,7 @@ export class SkillVault {
         continue;
       }
 
-      matched.push(cloneEntry(skill));
+      matched.push(this.withBody(skill));
       totalTokens += skill.tokenCost;
 
       if (sessionId) {
@@ -360,4 +383,85 @@ export class SkillVault {
   resetSession(sessionId: string): boolean {
     return this.sessionLoaded.delete(sessionId);
   }
+}
+
+export interface SkillIndexLoadResult {
+  loaded: number;
+  skipped: number;
+}
+
+/**
+ * Registers entries from an on-disk index.json (bodies stay on disk). Ids already in
+ * the vault win; invalid, missing or .trash entries are skipped and counted.
+ */
+export function loadSkillIndex(vault: SkillVault, indexPath: string): SkillIndexLoadResult {
+  const result = { loaded: 0, skipped: 0 };
+  let skills: unknown;
+  try {
+    skills = (JSON.parse(readFileSync(indexPath, "utf8")) as { skills?: unknown }).skills;
+  } catch {
+    return result; // no index (or unreadable): nothing to load
+  }
+  if (!Array.isArray(skills)) return result;
+
+  for (const raw of skills) {
+    const e = (raw ?? {}) as Record<string, unknown>;
+    const path = typeof e.sourcePath === "string" ? e.sourcePath : "";
+    if (
+      !path ||
+      path.split(/[\\/]/).includes(".trash") ||
+      !existsSync(path) ||
+      (typeof e.id === "string" && vault.get(e.id.trim()))
+    ) {
+      result.skipped++;
+      continue;
+    }
+    try {
+      vault.register({ ...(e as unknown as SkillEntry), body: "", sourcePath: path });
+      result.loaded++;
+    } catch {
+      result.skipped++;
+    }
+  }
+  return result;
+}
+
+const GROUP_RULES: Array<[SkillGroup, RegExp]> = [
+  ["security-audit", /secur|isolation|leak|audit|premium-gate|sweep/],
+  ["ui-design", /\bui\b|design|motion|icon|pixel|look|slop|copy|touch|swift|expo|web-/],
+  ["code-build", /build|plugin|method|spike|tdd|debug|codegraph|modules|plan|spec|review|verify/],
+  ["research", /research|brain|findings|last30|search|reach|vault|grill|lectio/],
+  ["ops-deploy", /update|install|sync|watchers|connectors|providers|terminal|token|ledger/],
+  ["business", /grow|mail|calendar|board|goal|decision|saas|folders|scriptorium|fasti/],
+  ["desktop-os", /media|speech|vox|track/],
+];
+
+/** Registers bundled skills as source "builtin" (existing ids win); group comes from a keyword rule on the id. */
+export function registerBuiltinSkills(
+  vault: SkillVault,
+  skills: ReadonlyArray<{ id: string; description: string; body: string }>,
+): number {
+  let count = 0;
+  for (const s of skills) {
+    if (vault.get(s.id)) continue;
+    const hay = s.id;
+    const group = GROUP_RULES.find(([, re]) => re.test(hay))?.[0] ?? "general";
+    try {
+      vault.register({
+        id: s.id,
+        title: s.id,
+        group,
+        tags: s.id.split("-").filter((t) => t !== "caesar" && t.length >= 2),
+        trigger: (s.description || s.id).slice(0, 240),
+        risk: "read",
+        tokenCost: Math.max(50, Math.ceil(s.body.length / 4)),
+        body: s.body,
+        source: "builtin",
+      });
+      count++;
+    } catch {
+      // a malformed bundled skill must not stop startup
+    }
+  }
+  return count;
 }

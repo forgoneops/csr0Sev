@@ -1,0 +1,85 @@
+name: windows
+
+on:
+  push:
+    branches: ["fix/windows", "shell/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/src-tauri
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Platform unit tests (must pass)
+        run: cd core/platform && bun test
+
+      # First Windows runs: report every POSIX assumption in the suite without hiding the build.
+      # Flip to blocking once the list is empty.
+      - name: Full test suite (report only)
+        continue-on-error: true
+        run: bun run test:all 2>&1 | tee test-windows.log
+
+      - name: Build Windows bundle
+        shell: pwsh
+        run: ./packaging/windows/build-windows.ps1 -Zip
+
+      - name: Smoke the server binary
+        shell: pwsh
+        # No HOME, no XDG: the server must pick %APPDATA%\caesar on its own and serve embedded assets.
+        run: |
+          Remove-Item Env:HOME -ErrorAction SilentlyContinue
+          Remove-Item Env:XDG_DATA_HOME -ErrorAction SilentlyContinue
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP "appdata"
+          $psi = [System.Diagnostics.ProcessStartInfo]::new((Resolve-Path "dist/windows/caesar/caesar-shell-server.exe").Path)
+          $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.UseShellExecute = $false
+          $p = [System.Diagnostics.Process]::Start($psi)
+          $read = $p.StandardOutput.ReadLineAsync()
+          if (-not $read.Wait(20000)) { $p.Kill(); throw "server printed no ready line in 20s" }
+          $line = $read.Result; Write-Host $line
+          if ($line -notmatch 'http://127\.0\.0\.1:(\d+)/') { $p.Kill(); throw "unexpected ready line: $line" }
+          $base = "http://127.0.0.1:$($Matches[1])"
+          try {
+            foreach ($path in @("/", "/src/client.js", "/src/command-palette.js", "/themes/neo-roma/theme.css", "/themes/neo-roma/art/bg-a.webp", "/icons/caesar-emblem.svg")) {
+              $r = Invoke-WebRequest -UseBasicParsing "$base$path"
+              Write-Host "$($r.StatusCode) $path $($r.RawContentLength) bytes"
+              if ($r.StatusCode -ne 200 -or $r.RawContentLength -eq 0) { throw "bad response for $path" }
+            }
+            if (-not (Test-Path (Join-Path $env:APPDATA "caesar"))) { throw "data dir was not created under %APPDATA%\caesar" }
+            Get-ChildItem (Join-Path $env:APPDATA "caesar") | Format-Table Name, Length
+          } finally {
+            $p.StandardInput.Close()
+            if (-not $p.WaitForExit(5000)) { $p.Kill() }
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: caesar-windows-x64
+          path: |
+            dist/windows/*.zip
+            test-windows.log
+          if-no-files-found: error

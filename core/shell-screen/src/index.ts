@@ -1,6 +1,10 @@
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { caesarDataDir } from "../../platform/src/index.ts";
+import { BUILTIN_SKILLS } from "./builtin-skills.generated.ts";
 import { dirname, join, resolve } from "node:path";
 import { createWorkspaceServer } from "../../workspace-state/src/index.ts";
+import { caesarState } from "../../workspaces/src/index.ts";
 import { ConnectorRegistry, McpServerRegistry, type ConnectorAdapter, type McpServerInput, type McpServerPatch } from "../../connectors/src/index.ts";
 import { DiffReviewService, createDiffReviewApi } from "../../diff-review/src/index.ts";
 import { ChatRuntime, ChatStore, createChatApiHandler } from "../../chat/src/index.ts";
@@ -15,6 +19,8 @@ import {
   CaesarToolRegistry,
   MemoryConsolidator,
   SkillVault,
+  loadSkillIndex,
+  registerBuiltinSkills,
   SwarmDispatcher,
   VerificationGate,
   createBuiltinCaesarTools,
@@ -105,6 +111,7 @@ const files: Record<string, string> = {
   "/src/command-palette.js": "src/command-palette.ts",
   "/src/operator-ui.js": "src/operator-ui.ts",
   "/src/operations-ui.js": "src/operations-ui.ts",
+  "/src/caesar-widgets.js": "src/caesar-widgets.ts",
   "/src/chibi-caesar.js": "src/chibi-caesar.ts",
   "/src/mobile-pwa.js": "src/mobile-pwa.ts",
   "/themes/neo-roma/theme.css": "../../themes/neo-roma/theme.css",
@@ -112,6 +119,7 @@ const files: Record<string, string> = {
   ...Object.fromEntries(["archive","command","forge","system","warroom"].map(name => [`/themes/neo-roma/art/banner-${name}.webp`, `../../themes/neo-roma/art/banner-${name}.webp`])),
   "/themes/neo-roma/art/bg-a.webp": "../../themes/neo-roma/art/bg-a.webp",
   "/themes/neo-roma/art/bg-b.webp": "../../themes/neo-roma/art/bg-b.webp",
+  "/themes/neo-roma/art/chibi-caesar.webp": "../../themes/neo-roma/art/chibi-caesar.webp",
   "/src/registry.json": "src/registry.json",
   ...Object.fromEntries(["workspace","add","rename","delete","edit","done","desktop","tablet","phone","reset","search","earlier","later","move","resize","suggestion","warning","error","retry","close","more","caesar-emblem"].map(name => ["/icons/"+name+".svg","icons/"+name+".svg"])),
 };
@@ -121,6 +129,8 @@ export type ShellServerOptions = {
   chatStateFile?: string;
   connectorsConfigFile?: string;
   routingFile?: string;
+  /** On-disk skill index.json, loaded after the bundled skills. */
+  skillIndexFile?: string;
   egressPolicyFile?: string;
   secretsFile?: string;
   setupStateFile?: string;
@@ -159,7 +169,7 @@ export async function createShellServer(
 ) {
   const defaultDataDir = options.stateFile
     ? dirname(resolve(options.stateFile))
-    : resolve(`${process.env.XDG_DATA_HOME ?? `${process.env.HOME}/.local/share`}/caesar`);
+    : resolve(caesarDataDir());
   const chatStateFile = options.chatStateFile ?? join(defaultDataDir, "chat-state.json");
   const connectorsConfigFile = options.connectorsConfigFile ?? join(defaultDataDir, "connectors.json");
   const routingFile = options.routingFile ?? join(defaultDataDir, "routing.json");
@@ -326,7 +336,7 @@ export async function createShellServer(
     integrations,
     authorize: isOwnerRequest,
   });
-  const harnessVault = new SkillVault();
+  const harnessVault = new SkillVault({ readBody: (path) => readFileSync(path, "utf8") });
   harnessVault.register({
     id: "caesar-verification",
     title: "CAESAR Verification Gate",
@@ -360,6 +370,12 @@ export async function createShellServer(
     body: "Compile a concise daily operator brief covering active missions, pending approvals, scheduled automations, and workspace changes.",
     source: "builtin",
   });
+
+  registerBuiltinSkills(harnessVault, BUILTIN_SKILLS);
+  loadSkillIndex(
+    harnessVault,
+    options.skillIndexFile ?? join(defaultDataDir, "skill-vault", "index.json"),
+  );
 
   const doctorDeps = {
     dataDir: defaultDataDir,
@@ -780,6 +796,7 @@ export async function createShellServer(
   };
 
   const wsServer = await createWorkspaceServer({
+    initial: caesarState,
     stateFile: options.stateFile,
     host: options.host,
     port: options.port,
@@ -798,7 +815,7 @@ export async function createShellServer(
         const js = new Bun.Transpiler({ loader: "ts" }).transformSync(source);
         return new Response(js, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
       }
-      if (path === "/src/client.js" || path === "/src/chat-ui.js" || path === "/src/tabularium.js" || path === "/src/updater-ui.js" || path === "/src/slice6-ui.js" || path === "/src/theme-ui.js" || path === "/src/command-palette.js" || path === "/src/operator-ui.js" || path === "/src/operations-ui.js" || path === "/src/chibi-caesar.js" || path === "/src/mobile-pwa.js") {
+      if (path === "/src/client.js" || path === "/src/chat-ui.js" || path === "/src/tabularium.js" || path === "/src/updater-ui.js" || path === "/src/slice6-ui.js" || path === "/src/theme-ui.js" || path === "/src/command-palette.js" || path === "/src/operator-ui.js" || path === "/src/operations-ui.js" || path === "/src/caesar-widgets.js" || path === "/src/chibi-caesar.js" || path === "/src/mobile-pwa.js") {
         if (embeddedFiles?.[path] !== undefined) return new Response(embeddedFiles[path], { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
         const relativeTs = files[path];
         if (!relativeTs) return new Response("Not found", { status: 404 });

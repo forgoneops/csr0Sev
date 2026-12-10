@@ -85,10 +85,17 @@ fn sidecar_path() -> Result<PathBuf, String> {
 
 fn start_sidecar() -> Result<SidecarProcess, String> {
     let executable = sidecar_path()?;
-    let mut child = Command::new(&executable)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::inherit())
+    let mut command = Command::new(&executable);
+    command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::inherit());
+    // The Bun-compiled server is a console program; without this a GUI launch on Windows
+    // pops an empty black console window next to Caesar for the whole session.
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    let mut child = command
         .spawn()
         .map_err(|e| format!("Could not start {}: {e}", executable.display()))?;
     let stdin = child.stdin.take().ok_or_else(|| "The screen server input pipe was not created.".to_owned())?;

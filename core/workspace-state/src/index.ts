@@ -1,8 +1,9 @@
 import { mkdir, readFile, rename, rm, stat, writeFile, open, realpath, readdir } from "node:fs/promises";
-import { dirname, basename, resolve } from "node:path";
+import { dirname, basename, join, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import * as core from "../../workspaces/src/index.ts";
 import type { State, Device, Preset } from "../../workspaces/src/index.ts";
+import { caesarDataDir } from "../../platform/src/index.ts";
 
 type Change = Record<string, any> & { type: string };
 type IO = {
@@ -12,7 +13,7 @@ type IO = {
 export type ServerOptions = {
   stateFile?: string; host?: string; port?: number; allowRemote?: boolean;
   authorize?: (request: Request) => boolean | Promise<boolean>;
-  available?: () => Iterable<string>; clock?: () => Date; io?: Partial<IO>;
+  initial?: () => State; available?: () => Iterable<string>; clock?: () => Date; io?: Partial<IO>;
   fallback?: (request: Request) => Response | Promise<Response>;
   apiFallback?: (request: Request) => Response | null | Promise<Response | null>;
 };
@@ -23,7 +24,7 @@ export class WorkspaceStorageError extends Error {
 }
 const locks = new Set<string>();
 const initial = (): State => ({ version: 0, active: "main", boards: [{ id: "main", name: "Main", layouts: { desktop: [], tablet: [], phone: [] } }] });
-const funcs: Record<string, string> = { createBoard:"createBoard", renameBoard:"renameBoard", deleteBoard:"deleteBoard", selectBoard:"selectBoard", selectBoardById:"selectBoardById", addItem:"addItem", moveItem:"moveItem", resizeItem:"resizeItem", removeItem:"removeItem", swapItem:"swapItem", resetLayout:"resetLayout", moveWidgetToBoard:"moveWidgetToBoard" };
+const funcs: Record<string, string> = { createBoard:"createBoard", renameBoard:"renameBoard", deleteBoard:"deleteBoard", selectBoard:"selectBoard", selectBoardById:"selectBoardById", addItem:"addItem", moveItem:"moveItem", resizeItem:"resizeItem", removeItem:"removeItem", swapItem:"swapItem", resetLayout:"resetLayout", moveWidgetToBoard:"moveWidgetToBoard", addCaesarBoards:"addCaesarBoards" };
 const changeKeys: Record<string, ReadonlySet<string>> = {
   createBoard: new Set(["type", "id", "name"]),
   renameBoard: new Set(["type", "id", "name"]),
@@ -37,6 +38,7 @@ const changeKeys: Record<string, ReadonlySet<string>> = {
   swapItem: new Set(["type", "board", "device", "id", "direction"]),
   resetLayout: new Set(["type", "board", "device", "base"]),
   moveWidgetToBoard: new Set(["type", "from", "to", "id", "preset"]),
+  addCaesarBoards: new Set(["type"]),
 };
 const devices = new Set(["desktop", "tablet", "phone"]);
 function errorResponse(status: number, error: string, state?: State) {
@@ -48,7 +50,7 @@ export async function createWorkspaceServer(options: ServerOptions = {}) {
   const host = options.host ?? "127.0.0.1";
   if (!isLoopback(host) && !options.allowRemote) throw new WorkspaceStorageError("remote_bind_requires_opt_in", host);
   if (!isLoopback(host) && options.allowRemote && !options.authorize) throw new WorkspaceStorageError("remote_requires_guard", host);
-  let file = resolve(options.stateFile ?? `${process.env.XDG_DATA_HOME ?? `${process.env.HOME}/.local/share`}/caesar/workspaces.json`);
+  let file = resolve(options.stateFile ?? join(caesarDataDir(), "workspaces.json"));
   const io: IO = { readFile, rename, rm, stat, writeFile, open, mkdir, realpath, readdir, ...options.io };
   await io.mkdir(dirname(file), { recursive: true });
   const canonical = await io.realpath(file).catch((e: any) => {
@@ -71,7 +73,7 @@ export async function createWorkspaceServer(options: ServerOptions = {}) {
     let raw: string, exists = true;
     try { raw = await io.readFile(file, "utf8") as string; }
     catch (e: any) {
-      if (e?.code === "ENOENT") { state = initial(); exists = false; }
+      if (e?.code === "ENOENT") { state = (options.initial ?? initial)(); exists = false; }
       else throw new WorkspaceStorageError("storage_read_failed", file, e);
       raw = "";
     }
@@ -83,7 +85,7 @@ export async function createWorkspaceServer(options: ServerOptions = {}) {
         while (true) { try { await io.stat(backup); backup = `${file}.corrupt-${stamp}.${++suffix}`; } catch (e: any) { if (e?.code === "ENOENT") break; throw e; } }
         try { await io.rename(file, backup); }
         catch (e) { throw new WorkspaceStorageError("storage_recovery_failed", file, e); }
-        corrupt.push({ kind: "invalid_json", path: backup }); state = initial();
+        corrupt.push({ kind: "invalid_json", path: backup }); state = (options.initial ?? initial)();
       }
     }
   } catch (e) { locks.delete(canonical); throw e; }

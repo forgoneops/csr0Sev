@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
-  addItem, clampItem, columns, createBoard, defaultName, deleteBoard, deviceClass, loadState,
+  CAESAR_BOARDS, MAX_BOARDS, addCaesarBoards, addItem, caesarState, clampItem, columns, createBoard, defaultName, deleteBoard, deviceClass, loadState,
   moveItem, moveWidgetToBoard, presetSize, removeItem, renameBoard, resetLayout, resizeItem,
   selectBoard, selectBoardById, settle, swapItem, visibleItems, visibleLayout, type Device, type Item, type Result, type State,
 } from "../src/index";
@@ -685,5 +685,59 @@ describe("Reset", () => {
   test("R1 unavailable items stay through a reset", () => {
     const n = ok(resetLayout(s(), edit(s(), { base: [{ id: "h", preset: "l" }, ...base] }, AV)));
     expect(stored(n, "main", "desktop").filter((i) => i.id === "h")).toEqual([held(I("h", 4, 0, 4, 2))]);
+  });
+});
+
+describe("CAESAR default boards", () => {
+  test("C2 the fresh state holds the whole set at version 0 with Main active and first", () => {
+    const s = caesarState();
+    expect(s.version).toBe(0);
+    expect(s.active).toBe("main");
+    expect(s.boards.map((b) => b.id)).toEqual(CAESAR_BOARDS.map((b) => b.id));
+    expect(s.boards).toHaveLength(9);
+    expect(loadState(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  });
+
+  test("C2 every board is laid out on all devices without overlap, wide grids in columns and phone stacked", () => {
+    for (const b of caesarState().boards) {
+      const def = CAESAR_BOARDS.find((x) => x.id === b.id)!;
+      for (const d of ["desktop", "tablet", "phone"] as Device[]) {
+        expect(b.layouts[d].map((i) => i.id)).toEqual([...def.widgets]);
+        expect(settle(b.layouts[d])).toEqual(b.layouts[d]);
+        for (const i of b.layouts[d]) expect(i.x + i.w).toBeLessThanOrEqual(columns(d));
+      }
+    }
+    const team = caesarState().boards.find((b) => b.id === "caesar-board-team-ops")!;
+    expect(team.layouts.desktop.map((i) => [i.x, i.y])).toEqual([[0, 0], [4, 0], [8, 0]]);
+    expect(team.layouts.tablet.map((i) => [i.x, i.y])).toEqual([[0, 0], [4, 0], [0, 3]]);
+    expect(team.layouts.phone.map((i) => [i.x, i.y, i.w])).toEqual([[0, 0, 2], [0, 4, 2], [0, 8, 2]]);
+  });
+
+  test("C1 adding to an existing state keeps every board and widget the user has", () => {
+    const mine = st([{ id: "main", name: "Main", layouts: lay([I("sample-agenda", 0, 0, 4, 2)]) }, { id: "u", name: "Mine", layouts: lay([I("x", 0, 0, 1, 2)]) }], 5, "u");
+    const n = ok(addCaesarBoards(mine, { baseVersion: 5 }));
+    expect(n.version).toBe(6);
+    expect(n.active).toBe("u");
+    expect(n.boards.slice(0, 2)).toEqual(mine.boards);
+    expect(n.boards).toHaveLength(2 + CAESAR_BOARDS.length - 1);
+  });
+
+  test("C1 fills an empty Main, skips boards already present, and is a no-op when complete", () => {
+    const empty = st([{ id: "main", name: "Main", layouts: lay() }, { id: "caesar-board-dev", name: "My Dev", layouts: lay([I("x", 0, 0, 1, 2)]) }], 0);
+    const n = ok(addCaesarBoards(empty, { baseVersion: 0 }));
+    expect(stored(n, "main", "desktop").map((i) => i.id)).toEqual(["caesar-engines", "caesar-notes", "caesar-knowledge"]);
+    expect(board(n, "caesar-board-dev").name).toBe("My Dev");
+    expect(n.boards.filter((b) => b.id === "caesar-board-dev")).toHaveLength(1);
+    expect(ok(addCaesarBoards(n, { baseVersion: 1 }))).toBe(n);
+    expect(ok(addCaesarBoards(caesarState(), { baseVersion: 0 })).version).toBe(0);
+  });
+
+  test("C1 respects the board cap and the base version", () => {
+    const blank = (id: string) => ({ id, name: id, layouts: lay() });
+    const room = st(["main", ...ids(17, "u")].map(blank));
+    expect(ok(addCaesarBoards(room, { baseVersion: 0 })).boards).toHaveLength(MAX_BOARDS);
+    const full = st([{ id: "main", name: "Main", layouts: lay([I("x", 0, 0, 1, 2)]) }, ...ids(19, "u").map(blank)]);
+    expect(addCaesarBoards(full, { baseVersion: 0 })).toEqual({ ok: false, error: "too_many_boards" });
+    expect(addCaesarBoards(full, { baseVersion: 9 })).toEqual({ ok: false, error: "conflict" });
   });
 });

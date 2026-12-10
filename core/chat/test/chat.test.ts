@@ -240,6 +240,64 @@ describe("core/chat backend (A-010..A-019, A-040..A-041, A-220)", () => {
     ]);
   });
 
+  test("K-3 A-012 HTTP: a message sent mid-turn is 202 queued (not 409), persisted at once, and still runs after Stop of the active turn", async () => {
+    let releaseFirst!: () => void;
+    const firstGate = new Promise<void>((r) => (releaseFirst = r));
+    const seenPrompts: string[] = [];
+    const adapter = makeFakeAdapter({
+      script: async function* (req, signal) {
+        const prompt = [...req.messages].reverse().find((m) => m.role === "user")?.content ?? "";
+        seenPrompts.push(prompt);
+        if (prompt === "first") {
+          yield { type: "delta", text: "r1" };
+          await Promise.race([
+            firstGate,
+            new Promise<void>((r) => signal?.addEventListener("abort", () => r(), { once: true })),
+          ]);
+          if (signal?.aborted) return;
+        }
+        yield { type: "delta", text: `reply:${prompt}` };
+        yield { type: "done" };
+      },
+    });
+    const { runtime, chatFile } = await setupRuntime([adapter]);
+    const handler = createChatApiHandler(runtime);
+    const created = await runtime.createSession({ connectorId: "hermes" });
+    if (!created.ok) throw new Error("create failed");
+    const id = created.session.id;
+    const post = (path: string, body: unknown) =>
+      handler(
+        new Request(`http://127.0.0.1/api/chat/sessions/${id}/${path}`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        }),
+      );
+
+    expect((await post("turns", { content: "first" }))?.status).toBe(200);
+    const second = await post("turns", { content: "second" });
+    expect(second?.status).toBe(202);
+    expect(await second!.json()).toMatchObject({ ok: true, queued: true, queuedItem: { content: "second" } });
+
+    // Persisted on disk before the first turn finishes (survives reload).
+    const onDisk = JSON.parse(await Bun.file(chatFile).text()) as { sessions: Array<{ queue: Array<{ content: string }> }> };
+    expect(onDisk.sessions[0]!.queue.map((q) => q.content)).toEqual(["second"]);
+
+    // Stop aborts only the active turn; the queued message still runs.
+    expect(runtime.stopTurn(id)).toBe(true);
+    await runtime.waitForIdle(id);
+    releaseFirst();
+    expect(seenPrompts).toEqual(["first", "second"]);
+    const s = runtime.getSession(id)!;
+    expect(s.queue).toEqual([]);
+    expect(s.messages.map((m) => `${m.role}:${m.status}`)).toEqual([
+      "user:complete",
+      "assistant:stopped",
+      "user:complete",
+      "assistant:complete",
+    ]);
+  });
+
   test("A-013 edit, regenerate, continue, and fork (leaving original unchanged)", async () => {
     let counter = 0;
     const adapter = makeFakeAdapter({

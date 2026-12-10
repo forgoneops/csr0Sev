@@ -3,6 +3,7 @@ import {
   runWithEgressPolicy,
   type EgressPolicyStore,
 } from "../../egress/src/index.ts";
+import { resolveSpawnArgv, SpawnResolveError } from "../../platform/src/index.ts";
 import type {
   AttachmentInput,
   ConnectorAdapter,
@@ -38,11 +39,26 @@ export interface CliRunner {
   streamLines(binary: string, args: string[], opts?: CliStreamOptions): AsyncIterable<string>;
 }
 
+/**
+ * argv for Bun.spawn. On Windows this resolves PATHEXT and npm `.cmd` shims without a shell
+ * (see core/platform). A missing binary surfaces as ENOENT, exactly like Bun.spawn on POSIX.
+ */
+function spawnArgv(binary: string, args: string[]): string[] {
+  try {
+    return resolveSpawnArgv(binary, args);
+  } catch (err) {
+    if (err instanceof SpawnResolveError && err.code === "not_found") {
+      throw Object.assign(new Error(err.message), { code: "ENOENT" });
+    }
+    throw err;
+  }
+}
+
 export function createBunCliRunner(): CliRunner {
   return {
     async exec(binary, args, opts) {
       try {
-        const proc = Bun.spawn([binary, ...args], {
+        const proc = Bun.spawn(spawnArgv(binary, args), {
           stdout: "pipe",
           stderr: "pipe",
           stdin: "ignore",
@@ -73,7 +89,7 @@ export function createBunCliRunner(): CliRunner {
     },
     async *streamLines(binary, args, opts) {
       if (opts?.signal?.aborted) return;
-      const proc = Bun.spawn([binary, ...args], {
+      const proc = Bun.spawn(spawnArgv(binary, args), {
         stdout: "pipe",
         stderr: "pipe",
         stdin: opts?.stdin !== undefined ? "pipe" : "ignore",
@@ -211,6 +227,24 @@ function parseGenericJsonEvent(line: string): ConnectorEvent | null {
   if (type === "delta" && typeof obj.text === "string") return { type: "delta", text: obj.text };
   if (type === "text" && typeof obj.text === "string") return { type: "delta", text: obj.text };
   if (type === "assistant" && typeof obj.message === "string") return { type: "delta", text: obj.message };
+  // Claude Code --include-partial-messages: token deltas arrive as stream_event content_block_delta.
+  if (type === "stream_event" && obj.event && typeof obj.event === "object") {
+    const delta = (obj.event as { delta?: { type?: string; text?: string; thinking?: string } }).delta;
+    if (delta?.type === "text_delta" && typeof delta.text === "string") return { type: "delta", text: delta.text };
+    if (delta?.type === "thinking_delta" && typeof delta.thinking === "string") return { type: "thinking", text: delta.thinking };
+    return null;
+  }
+  // Codex exec --json: finished items carry the text.
+  if (type === "item.completed" && obj.item && typeof obj.item === "object") {
+    const item = obj.item as { type?: string; text?: string };
+    if (item.type === "agent_message" && typeof item.text === "string") return { type: "delta", text: item.text };
+    if (item.type === "reasoning" && typeof item.text === "string") return { type: "thinking", text: item.text };
+    return null;
+  }
+  if (type === "turn.failed" && obj.error && typeof obj.error === "object") {
+    const message = (obj.error as { message?: unknown }).message;
+    return parseGenericJsonEvent(JSON.stringify({ type: "error", message: typeof message === "string" ? message : "Codex turn failed" }));
+  }
   if (type === "thinking" && typeof obj.text === "string") return { type: "thinking", text: obj.text };
   if (type === "tool_call" && typeof obj.name === "string") {
     return {
@@ -436,6 +470,9 @@ export function createHermesAdapter(opts: AdapterFactoryOptions = {}): Connector
   });
 }
 
+// Stored CAESAR model ids -> Claude Code aliases (always the newest model of that family).
+const CLAUDE_CLI_MODEL: Record<string, string> = { "claude-sonnet-4": "sonnet", "claude-opus-4": "opus", "claude-haiku-4": "haiku" };
+
 export function createClaudeAdapter(opts: AdapterFactoryOptions = {}): ConnectorAdapter {
   return createCliConnectorAdapter({
     id: "claude",
@@ -460,18 +497,21 @@ export function createClaudeAdapter(opts: AdapterFactoryOptions = {}): Connector
     },
     egress: { host: "api.anthropic.com", trigger: "connector:claude" },
     defaultModels: [
-      { id: "claude-sonnet-4", label: "Claude Sonnet 4", provider: "Anthropic", local: false, efforts: ["low", "medium", "high"] },
-      { id: "claude-opus-4", label: "Claude Opus 4", provider: "Anthropic", local: false, efforts: ["medium", "high"] },
-      { id: "claude-haiku-4", label: "Claude Haiku 4", provider: "Anthropic", local: false, efforts: ["low", "medium"] },
+      { id: "claude-sonnet-4", label: "Claude Sonnet", provider: "Anthropic", local: false, efforts: ["low", "medium", "high"] },
+      { id: "claude-opus-4", label: "Claude Opus", provider: "Anthropic", local: false, efforts: ["medium", "high"] },
+      { id: "claude-haiku-4", label: "Claude Haiku", provider: "Anthropic", local: false, efforts: ["low", "medium"] },
     ],
     versionArgs: ["--version"],
     authCheckArgs: ["auth", "status"],
-    buildTurnArgs: (req) => ["-p", "--output-format", "stream-json", "--model", req.model],
+    // Claude Code 2.x requires --verbose with -p + stream-json, and rejects our stored ids; pass its family aliases.
+    buildTurnArgs: (req) => ["-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--model", CLAUDE_CLI_MODEL[req.model] ?? req.model],
     parseLine: parseGenericJsonEvent,
     runner: opts.runner,
     clock: opts.clock,
   });
 }
+
+const CODEX_ACCOUNT_DEFAULT = new Set(["gpt-5-codex", "gpt-5-codex-mini"]);
 
 export function createCodexAdapter(opts: AdapterFactoryOptions = {}): ConnectorAdapter {
   return createCliConnectorAdapter({
@@ -502,7 +542,9 @@ export function createCodexAdapter(opts: AdapterFactoryOptions = {}): ConnectorA
     ],
     versionArgs: ["--version"],
     authCheckArgs: ["login", "status"],
-    buildTurnArgs: (req) => ["exec", "--json", "--model", req.model],
+    // Codex refuses to run outside a git repo without --skip-git-repo-check, and ChatGPT-account logins
+    // reject the gpt-5-codex ids; for those, let the CLI use the account's default model.
+    buildTurnArgs: (req) => ["exec", "--json", "--skip-git-repo-check", ...(CODEX_ACCOUNT_DEFAULT.has(req.model) ? [] : ["--model", req.model])],
     parseLine: parseGenericJsonEvent,
     runner: opts.runner,
     clock: opts.clock,

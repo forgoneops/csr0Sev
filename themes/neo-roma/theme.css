@@ -1199,6 +1199,12 @@
   }
   :root[data-theme="neo-roma"] .shell-nav > *,
   :root[data-theme="neo-roma"] .topbar-right > * { flex: none; }
+  /* the tab row scrolls; fade the right edge so a clipped tab reads as "more", not as a bug */
+  :root[data-theme="neo-roma"] .shell-nav {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+    padding-right: 40px;
+  }
   :root[data-theme="neo-roma"] .mobile-nav-label { font-size: 10px; letter-spacing: 0; }
 }
 
