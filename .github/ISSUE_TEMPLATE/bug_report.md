@@ -44,4 +44,4 @@ What happened instead? Include only the smallest sanitized error excerpt needed 
 - [ ] Any examples use synthetic data. I did not include a profile export, environment file, database, or unsanitized log.
 - [ ] Reproduction does not require contacting a real provider or using an account I do not own.
 
-For a security vulnerability, do not post exploit steps or sensitive data publicly. Use the repository's private security contact, if configured.
+For security concerns, do not fill out this public template. Request a private contact in a blank issue without describing the vulnerability. See CONTRIBUTING.md.

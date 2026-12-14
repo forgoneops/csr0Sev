@@ -56,7 +56,7 @@ Security behavior is part of the product contract. A change must preserve loopba
 
 Secrets belong in the OS keyring where available, with the documented restricted local-file fallback. Never put secrets in source, command-line arguments, logs, fixtures, screenshots, issues, or pull requests. Use dummy values only.
 
-If you find a security issue, do not publish exploit details or personal data in a public issue. Report only the minimum information needed through the repository's private security contact, if one is configured. Do not test against systems you do not own or have explicit permission to assess.
+GitHub private vulnerability reporting is currently disabled for this repository. If you need a private channel, open an issue titled “Request for a security contact” without describing the vulnerability. Wait for a maintainer to provide a private channel before sharing details. Do not test against systems you do not own or have explicit permission to assess.
 
 ## Pull requests
 

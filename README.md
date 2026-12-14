@@ -48,7 +48,7 @@ On first launch:
 1. The server binds to `127.0.0.1` only.
 2. The first-run setup checks your machine, detects installed agent CLIs, and lets you pick a
    primary connector or skip straight to the workspace.
-3. No outbound connector call runs until you explicitly allow its host in the egress policy.
+3. For HTTP connectors, allow the exact host and trigger together in the egress policy. Allowing one trigger does not authorize others on the same host.
 
 ### Build the native desktop app
 
@@ -146,7 +146,7 @@ CAESAR is built with explicit limits so you know what it does and does not do:
 - **Single-operator, loopback-only by default.** The server binds to `127.0.0.1` and checks `Host`
   and `Origin` headers. It is designed for one local operator, not multi-tenant cloud hosting.
 - **Explicit network allow-listing.** Outbound HTTP calls from connectors stay blocked until you
-  approve each target host.
+  approve each host and trigger pair.
 - **Platform support.** Native builds and packaging scripts target Linux and Windows x64. macOS
   packaging is not included in this release.
 - **Early 0.1.0 release.** Usable today, moving fast. Expect rough edges and breaking changes before
