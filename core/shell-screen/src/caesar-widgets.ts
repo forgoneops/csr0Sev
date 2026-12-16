@@ -121,6 +121,8 @@ export function renderCaesarWidget(id: string, state: WidgetState, lang: Lang): 
 const TTL_MS = 15_000;
 const cache = new Map<string, { state: WidgetState; at: number }>();
 const inflight = new Set<string>();
+const epochs = new Map<string, number>();
+let lastLang: Lang = "en";
 
 function go(id: string): void {
   const def = DEFS[id];
@@ -128,24 +130,45 @@ function go(id: string): void {
   if (def!.tab) document.getElementById(def!.tab)?.click();
 }
 
+function paintWidget(el: HTMLElement, root: ParentNode, lang: Lang, fetchImpl: Fetch): void {
+  const id = el.dataset.cw!;
+  el.innerHTML = renderCaesarWidget(id, cache.get(id)?.state ?? { kind: "loading" }, lang);
+  el.querySelector<HTMLButtonElement>("[data-cw-open]")?.addEventListener("click", () => go(id));
+  el.querySelector<HTMLButtonElement>("[data-cw-retry]")?.addEventListener("click", () => {
+    refreshCaesarWidget(id, root, lastLang, fetchImpl);
+  });
+}
+
+function startWidgetLoad(id: string, root: ParentNode, lang: Lang, fetchImpl: Fetch, force: boolean): void {
+  const hit = cache.get(id);
+  if (!force && (inflight.has(id) || (hit && hit.state.kind === "ready" && Date.now() - hit.at < TTL_MS))) return;
+  const epoch = (epochs.get(id) ?? 0) + 1;
+  epochs.set(id, epoch);
+  inflight.add(id);
+  loadCaesarWidget(id, fetchImpl).then<WidgetState, WidgetState>(view => ({ kind: "ready", view }), () => ({ kind: "error" })).then(state => {
+    if (epochs.get(id) !== epoch) return;
+    inflight.delete(id);
+    cache.set(id, { state, at: Date.now() });
+    const activeLang = lastLang || lang;
+    root.querySelectorAll<HTMLElement>(`[data-cw="${id}"]`).forEach(el => paintWidget(el, root, activeLang, fetchImpl));
+  });
+}
+
+/** Forces one widget to bypass TTL and supersede any stale in-flight load without clearing other widget caches. */
+export function refreshCaesarWidget(id: string, root: ParentNode = document, lang: Lang = lastLang, fetchImpl: Fetch = fetch): void {
+  if (!isCaesarWidget(id)) return;
+  lastLang = lang;
+  cache.delete(id);
+  epochs.set(id, (epochs.get(id) ?? 0) + 1);
+  inflight.delete(id);
+  if (root.querySelectorAll<HTMLElement>(`[data-cw="${id}"]`).length === 0) return;
+  startWidgetLoad(id, root, lang, fetchImpl, true);
+}
+
 /** Paints every `[data-cw]` tile body under `root`; shows cached data at once and refetches stale or failed ones. */
 export function hydrateCaesarWidgets(root: ParentNode, lang: Lang, fetchImpl: Fetch = fetch): void {
-  const paint = (el: HTMLElement) => {
-    const id = el.dataset.cw!;
-    el.innerHTML = renderCaesarWidget(id, cache.get(id)?.state ?? { kind: "loading" }, lang);
-    el.querySelector<HTMLButtonElement>("[data-cw-open]")?.addEventListener("click", () => go(id));
-    el.querySelector<HTMLButtonElement>("[data-cw-retry]")?.addEventListener("click", () => { cache.delete(id); hydrateCaesarWidgets(document, lang, fetchImpl); });
-  };
+  lastLang = lang;
   const ids = new Set<string>();
-  root.querySelectorAll<HTMLElement>("[data-cw]").forEach(el => { paint(el); ids.add(el.dataset.cw!); });
-  for (const id of ids) {
-    const hit = cache.get(id);
-    if (inflight.has(id) || (hit && hit.state.kind === "ready" && Date.now() - hit.at < TTL_MS)) continue;
-    inflight.add(id);
-    loadCaesarWidget(id, fetchImpl).then<WidgetState, WidgetState>(view => ({ kind: "ready", view }), () => ({ kind: "error" })).then(state => {
-      inflight.delete(id);
-      cache.set(id, { state, at: Date.now() });
-      document.querySelectorAll<HTMLElement>(`[data-cw="${id}"]`).forEach(paint);
-    });
-  }
+  root.querySelectorAll<HTMLElement>("[data-cw]").forEach(el => { paintWidget(el, root, lang, fetchImpl); ids.add(el.dataset.cw!); });
+  for (const id of ids) startWidgetLoad(id, root, lang, fetchImpl, false);
 }

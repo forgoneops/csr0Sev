@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CAESAR_WIDGET_IDS, loadCaesarWidget, renderCaesarWidget, type WidgetView } from "../src/caesar-widgets.ts";
+import { CAESAR_WIDGET_IDS, hydrateCaesarWidgets, loadCaesarWidget, refreshCaesarWidget, renderCaesarWidget, type WidgetView } from "../src/caesar-widgets.ts";
 import { createShellServer, sampleRegistry } from "../src/index.ts";
 
 const ids = ["engines", "notes", "knowledge", "approvals", "running", "conversations", "crew", "machine"].map(x => "caesar-" + x);
@@ -77,6 +77,86 @@ describe("CAESAR widgets", () => {
   test("approvals still list when the egress policy cannot be read", async () => {
     const view = await loadCaesarWidget("caesar-approvals", stub({ "/api/approvals?status=pending": { approvals: [{ actionSummary: "Do it", toolName: "t" }] } }));
     expect(view).toMatchObject({ n: 1, facts: [] });
+  });
+
+  test("refreshCaesarWidget bypasses TTL, drops stale delayed in-flight loads, preserves locale and other caches", async () => {
+    const makeTile = (id: string) => ({
+      dataset: { cw: id },
+      innerHTML: "",
+      querySelector: () => null,
+    });
+    const enginesTile = makeTile("caesar-engines");
+    const notesTile = makeTile("caesar-notes");
+    const root = {
+      querySelectorAll(sel: string) {
+        if (sel === "[data-cw]") return [enginesTile, notesTile];
+        if (sel === '[data-cw="caesar-engines"]') return [enginesTile];
+        if (sel === '[data-cw="caesar-notes"]') return [notesTile];
+        return [];
+      },
+    } as unknown as ParentNode;
+
+    let notesCalls = 0;
+    let resolveDelayedStale!: (res: Response) => void;
+    let enginesCalls = 0;
+    const delayedFetch = (url: string): Promise<Response> => {
+      if (url === "/api/brain/notes") {
+        notesCalls += 1;
+        return Promise.resolve(Response.json({ notes: [{ title: "Keep cached", mtime: "2026-12-01T00:00:00Z" }] }));
+      }
+      if (url === "/api/connectors") {
+        enginesCalls += 1;
+        if (enginesCalls === 1) {
+          // Initial load (delayed): will resolve LATE with stale 0/4 installed_only
+          return new Promise<Response>(resolve => { resolveDelayedStale = resolve; });
+        }
+        // Forced refresh after setup proof: resolves IMMEDIATELY with 1/4 ready
+        return Promise.resolve(Response.json({
+          connectors: [
+            { label: "Codex", enabled: true, health: { transportState: "ready" } },
+            { label: "Claude", enabled: true, health: { transportState: "installed_only" } },
+            { label: "Hermes", enabled: true, health: { transportState: "not_installed" } },
+            { label: "Agy", enabled: true, health: { transportState: "not_installed" } },
+          ],
+        }));
+      }
+      return Promise.resolve(new Response("{}", { status: 500 }));
+    };
+
+    // 1. Initial hydrate starts delayed Engines fetch and caches Notes.
+    hydrateCaesarWidgets(root, "pl", delayedFetch);
+    await new Promise(r => setTimeout(r, 10));
+    expect(enginesCalls).toBe(1);
+    expect(notesCalls).toBe(1);
+    expect(notesTile.innerHTML).toContain("Keep cached");
+
+    // 2. Setup proof completes while request #1 is STILL in flight: force-refresh Engines only.
+    refreshCaesarWidget("caesar-engines", root, "pl", delayedFetch);
+    await new Promise(r => setTimeout(r, 10));
+    expect(enginesCalls).toBe(2);
+    expect(notesCalls).toBe(1); // Other widget cache untouched
+    expect(enginesTile.innerHTML).toContain("<strong>1</strong><span> / 4</span> <span>silników gotowych</span>");
+    expect(enginesTile.innerHTML).toContain("<small>gotowy</small>");
+
+    // 3. Delayed stale request #1 finally resolves with 0/4: MUST NOT overwrite newer 1/4 result!
+    resolveDelayedStale(Response.json({
+      connectors: [
+        { label: "Codex", enabled: true, health: { transportState: "installed_only" } },
+        { label: "Claude", enabled: true, health: { transportState: "installed_only" } },
+        { label: "Hermes", enabled: true, health: { transportState: "not_installed" } },
+        { label: "Agy", enabled: true, health: { transportState: "not_installed" } },
+      ],
+    }));
+    await new Promise(r => setTimeout(r, 10));
+    expect(enginesTile.innerHTML).toContain("<strong>1</strong><span> / 4</span> <span>silników gotowych</span>");
+    expect(enginesTile.innerHTML).toContain("<small>gotowy</small>");
+
+    // 4. Subsequent hydrate inside TTL keeps cached 1/4 Engines and cached Notes with zero extra fetches.
+    hydrateCaesarWidgets(root, "pl", delayedFetch);
+    await new Promise(r => setTimeout(r, 10));
+    expect(enginesCalls).toBe(2);
+    expect(notesCalls).toBe(1);
+    expect(enginesTile.innerHTML).toContain("<strong>1</strong><span> / 4</span> <span>silników gotowych</span>");
   });
 });
 
